@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "key": "creator",
+      "label": "크리에이터 · 콘텐츠",
+      "hint": "썸네일·대본·발행처럼 '확인하고 진행'이 많은 팀",
+      "roles": {
+        "ownerLabel": "크리에이터",
+        "ownerTitle": "최종 결정",
+        "leadLabel": "에디터",
+        "leadTitle": "제작·실행",
+        "agentLabel": "AI 에디터"
+      },
+      "labels": { "board": "콘텐츠 보드", "requests": "확인 요청", "jobs": "제작 발주" },
+      "stages": [
+        { "key": "plan", "name": "기획" },
+        { "key": "produce", "name": "제작" },
+        { "key": "review", "name": "검토" },
+        { "key": "publish", "name": "발행" }
+      ],
+      "gates": [
+        { "key": "outline", "name": "구성안" },
+        { "key": "draft", "name": "초안" },
+        { "key": "final", "name": "최종 확인" }
+      ],
+      "kpi": [
+        { "key": "reach", "label": "도달", "unit": "", "target": null, "why": "제목·썸네일이 약속을 지켰는지" },
+        { "key": "hold", "label": "30초 유지율", "unit": "%", "target": 60, "why": "첫 30초가 기대를 갚았는지" },
+        { "key": "reply", "label": "답장 필요 댓글", "unit": "건", "target": 0, "why": "커뮤니티 관리 부담" }
+      ],
+      "projects": [
+        {
+          "id": "C-101",
+          "name": "12월 2주차 메인 콘텐츠",
+          "stage": "review",
+          "owner": "lead",
+          "due": "2026-12-13",
+          "gates": {
+            "outline": { "status": "approved", "by": "owner", "at": "2026-12-08T10:12:00+09:00" },
+            "draft": { "status": "approved", "by": "owner", "at": "2026-12-10T19:40:00+09:00" },
+            "final": { "status": "pending" }
+          },
+          "next": ["최종 컷 확인", "발행 문구·고정 댓글 확정"]
+        },
+        {
+          "id": "C-102",
+          "name": "연말 정리 시리즈",
+          "stage": "plan",
+          "owner": "lead",
+          "due": "2026-12-20",
+          "gates": {
+            "outline": { "status": "pending" },
+            "draft": { "status": "pending" },
+            "final": { "status": "pending" }
+          },
+          "next": ["3편 구성안", "촬영 일정"]
+        }
+      ],
+      "requests": [
+        {
+          "id": "T261210-1",
+          "title": "썸네일 A/B 중 하나를 골라 주세요",
+          "from": "lead",
+          "to": "owner",
+          "kind": "choice",
+          "project": "C-101",
+          "created": "2026-12-10",
+          "question": "큰 글씨 안과 인물 중심 안 중 어느 쪽으로 갈까요?",
+          "options": ["A · 큰 글씨", "B · 인물 중심"],
+          "confirm": {
+            "why": "발행 전에 한 번만 정하면 제작이 바로 끝납니다",
+            "due": "2026-12-12",
+            "questions": [
+              {
+                "id": "thumb",
+                "type": "choice",
+                "ask": "썸네일 한 장을 골라 주세요",
+                "options": [
+                  { "key": "A", "label": "큰 글씨 — 한 줄로 끝내기", "points": ["모바일에서 잘 읽힘", "클릭률 실험에 적합"], "rec": true },
+                  { "key": "B", "label": "인물 중심 — 신뢰 강조", "points": ["채널 정체성 강화", "신규 시청자에 유리"] }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T261209-2",
+          "title": "발행 문구·고정 댓글 확인",
+          "from": "lead",
+          "to": "owner",
+          "kind": "approve",
+          "project": "C-101",
+          "created": "2026-12-09",
+          "question": "아래 문구로 발행해도 될까요?",
+          "show": "제목: 이번 주, 가장 많이 저장된 방법 3가지\n고정 댓글: 템플릿은 고정 댓글 링크에서 받으실 수 있어요.",
+          "confirm": {
+            "why": "발행 버튼을 누르기 전 마지막 확인",
+            "questions": [
+              { "id": "copy", "type": "approve", "ask": "제목·고정 댓글 괜찮으세요?", "show": "제목: 이번 주, 가장 많이 저장된 방법 3가지\n고정 댓글: 템플릿은 고정 댓글 링크에서 받으실 수 있어요." }
+            ]
+          }
+        },
+        {
+          "id": "T261208-3",
+          "title": "연말 시리즈 3편 구성안 승인",
+          "from": "lead",
+          "to": "owner",
+          "kind": "approve",
+          "project": "C-102",
+          "created": "2026-12-08",
+          "question": "3편 구성을 이 순서로 가도 될까요?",
+          "show": "1편 정리 습관 / 2편 도구 세팅 / 3편 1년 회고",
+          "confirm": {
+            "why": "촬영 일정을 잡으려면 순서가 먼저 정해져야 합니다",
+            "questions": [
+              { "id": "order", "type": "approve", "ask": "구성 순서 괜찮으세요?", "show": "1편 정리 습관 / 2편 도구 세팅 / 3편 1년 회고" }
+            ]
+          }
+        },
+        {
+          "id": "T261207-4",
+          "title": "지난 콘텐츠 댓글 답변 초안",
+          "from": "lead",
+          "to": "owner",
+          "kind": "text",
+          "project": "C-101",
+          "created": "2026-12-07",
+          "question": "답장이 필요한 댓글 3건의 초안을 이렇게 준비했어요. 수정할 부분만 알려주세요.",
+          "answer": "그대로 보내 주세요. 두 번째 답글은 조금 더 짧게.",
+          "status": "answered",
+          "answered_at": "2026-12-07T21:05:00+09:00"
+        },
+        {
+          "id": "T261205-5",
+          "title": "편집 프로젝트 폴더 정리",
+          "from": "owner",
+          "to": "lead",
+          "kind": "task",
+          "project": "C-102",
+          "created": "2026-12-05",
+          "question": "끝난 프로젝트 소스를 아카이브 폴더로 옮겨 주세요.",
+          "steps": ["끝난 프로젝트 목록 확인", "archive/로 이동", "용량 정리 결과 공유"],
+          "status": "done",
+          "answered_at": "2026-12-06T11:20:00+09:00"
+        }
+      ]
+    },
+    {
+      "key": "product",
+      "label": "소프트웨어 · 프로덕트",
+      "hint": "스펙·리뷰·릴리스 게이트가 필요한 개발 팀",
+      "roles": {
+        "ownerLabel": "프로덕트 오너",
+        "ownerTitle": "범위 결정",
+        "leadLabel": "개발 리드",
+        "leadTitle": "구현·배포",
+        "agentLabel": "AI 개발 에이전트"
+      },
+      "labels": { "board": "릴리스 보드", "requests": "결정 요청", "jobs": "개발 발주" },
+      "stages": [
+        { "key": "spec", "name": "스펙" },
+        { "key": "build", "name": "구현" },
+        { "key": "review", "name": "리뷰" },
+        { "key": "release", "name": "릴리스" }
+      ],
+      "gates": [
+        { "key": "spec", "name": "스펙 승인" },
+        { "key": "review", "name": "코드 리뷰" },
+        { "key": "qa", "name": "QA" },
+        { "key": "release", "name": "릴리스" }
+      ],
+      "kpi": [
+        { "key": "lead_time", "label": "리드 타임", "unit": "일", "target": 5, "why": "스펙에서 배포까지" },
+        { "key": "bug", "label": "오픈 버그", "unit": "건", "target": 3, "why": "릴리스 품질" },
+        { "key": "review", "label": "리뷰 대기", "unit": "건", "target": 2, "why": "병목 확인" }
+      ],
+      "projects": [
+        {
+          "id": "R-201",
+          "name": "v1.4 설정 화면 개편",
+          "stage": "build",
+          "owner": "lead",
+          "due": "2026-12-16",
+          "gates": {
+            "spec": { "status": "approved", "by": "owner", "at": "2026-12-09T09:00:00+09:00" },
+            "review": { "status": "pending" },
+            "qa": { "status": "pending" },
+            "release": { "status": "pending" }
+          },
+          "next": ["설정 API 정리", "디자인 토큰 적용", "리뷰 요청"]
+        },
+        {
+          "id": "R-202",
+          "name": "온보딩 지표 수집",
+          "stage": "spec",
+          "owner": "lead",
+          "due": "2026-12-22",
+          "gates": {
+            "spec": { "status": "pending" },
+            "review": { "status": "pending" },
+            "qa": { "status": "pending" },
+            "release": { "status": "pending" }
+          },
+          "next": ["이벤트 목록 정의", "개인정보 영향 검토"]
+        }
+      ],
+      "requests": [
+        {
+          "id": "T261211-1",
+          "title": "이번 스프린트 범위 확정",
+          "from": "lead",
+          "to": "owner",
+          "kind": "choice",
+          "project": "R-202",
+          "created": "2026-12-11",
+          "question": "온보딩 지표와 설정 개편 중 이번 스프린트에 하나만 넣는다면 어느 쪽일까요?",
+          "options": ["온보딩 지표", "설정 개편 마무리"],
+          "confirm": {
+            "why": "두 작업을 같이 넣으면 QA 기간이 부족합니다",
+            "due": "2026-12-12",
+            "questions": [
+              {
+                "id": "scope",
+                "type": "choice",
+                "ask": "이번 스프린트 범위를 골라 주세요",
+                "options": [
+                  { "key": "metric", "label": "온보딩 지표 수집", "points": ["전환율 측정 시작", "스펙 작업 필요"] },
+                  { "key": "settings", "label": "설정 화면 마무리", "rec": true, "points": ["이미 구현 70%", "릴리스 임박"] }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T261210-2",
+          "title": "릴리스 노트 문구 확인",
+          "from": "lead",
+          "to": "owner",
+          "kind": "approve",
+          "project": "R-201",
+          "created": "2026-12-10",
+          "question": "아래 릴리스 노트로 배포해도 될까요?",
+          "show": "설정 화면을 더 빠르게\n- 자주 쓰는 항목을 위로\n- 저장 즉시 반영",
+          "confirm": {
+            "why": "사용자에게 보이는 문구라 마지막 확인이 필요합니다",
+            "questions": [
+              { "id": "notes", "type": "approve", "ask": "릴리스 노트 괜찮으세요?", "show": "설정 화면을 더 빠르게\n- 자주 쓰는 항목을 위로\n- 저장 즉시 반영" }
+            ]
+          }
+        },
+        {
+          "id": "T261209-3",
+          "title": "QA 체크리스트 작성",
+          "from": "owner",
+          "to": "lead",
+          "kind": "task",
+          "project": "R-201",
+          "created": "2026-12-09",
+          "question": "릴리스 전 QA 체크리스트를 만들어 주세요.",
+          "steps": ["핵심 경로 5개", "권한별 확인", "모바일 확인"],
+          "status": "answered",
+          "answer": "체크리스트 완료 — docs/qa.md 에 정리",
+          "answered_at": "2026-12-10T15:30:00+09:00"
+        },
+        {
+          "id": "T261208-4",
+          "title": "개인정보 영향 검토 결과",
+          "from": "lead",
+          "to": "owner",
+          "kind": "info",
+          "project": "R-202",
+          "created": "2026-12-08",
+          "question": "수집 항목을 최소화해 이벤트 4개만 남겼습니다. 확인만 부탁드려요.",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "key": "consulting",
+      "label": "컨설팅 · 에이전시",
+      "hint": "진단·제안·산출물 확인이 반복되는 팀",
+      "roles": {
+        "ownerLabel": "파트너",
+        "ownerTitle": "범위·견적 결정",
+        "leadLabel": "컨설턴트",
+        "leadTitle": "진행·산출물",
+        "agentLabel": "AI 리서처"
+      },
+      "labels": { "board": "프로젝트 보드", "requests": "확인 요청", "jobs": "리서치 발주" },
+      "stages": [
+        { "key": "discover", "name": "진단" },
+        { "key": "propose", "name": "제안" },
+        { "key": "deliver", "name": "실행" },
+        { "key": "report", "name": "리포트" }
+      ],
+      "gates": [
+        { "key": "scope", "name": "범위 확정" },
+        { "key": "quote", "name": "견적 승인" },
+        { "key": "deliverable", "name": "산출물 확인" },
+        { "key": "final", "name": "최종 보고" }
+      ],
+      "kpi": [
+        { "key": "util", "label": "가동률", "unit": "%", "target": 70, "why": "수익성" },
+        { "key": "cycle", "label": "제안까지", "unit": "일", "target": 7, "why": "수주 속도" },
+        { "key": "revision", "label": "수정 요청", "unit": "회", "target": 2, "why": "산출물 품질" }
+      ],
+      "projects": [
+        {
+          "id": "K-301",
+          "name": "A사 업무 자동화 진단",
+          "stage": "propose",
+          "owner": "lead",
+          "due": "2026-12-18",
+          "gates": {
+            "scope": { "status": "approved", "by": "owner", "at": "2026-12-05T14:00:00+09:00" },
+            "quote": { "status": "pending" },
+            "deliverable": { "status": "pending" },
+            "final": { "status": "pending" }
+          },
+          "next": ["견적 3안 비교", "레퍼런스 2건 정리", "킥오프 일정"]
+        },
+        {
+          "id": "K-302",
+          "name": "B사 리포트 마무리",
+          "stage": "report",
+          "owner": "lead",
+          "due": "2026-12-12",
+          "gates": {
+            "scope": { "status": "approved", "by": "owner" },
+            "quote": { "status": "approved", "by": "owner" },
+            "deliverable": { "status": "approved", "by": "owner", "at": "2026-12-09T18:20:00+09:00" },
+            "final": { "status": "pending" }
+          },
+          "next": ["최종 리포트 검토", "청구서 발행"]
+        }
+      ],
+      "requests": [
+        {
+          "id": "T261211-1",
+          "title": "견적 범위 3안 중 선택",
+          "from": "lead",
+          "to": "owner",
+          "kind": "choice",
+          "project": "K-301",
+          "created": "2026-12-11",
+          "question": "진단 범위를 어디까지 잡을까요?",
+          "options": ["핵심 2개 부서 (2주)", "전사 진단 (4주)", "파일럿 1개 (1주)"],
+          "confirm": {
+            "why": "견적을 보내기 전에 범위가 정해져야 합니다",
+            "due": "2026-12-12",
+            "questions": [
+              {
+                "id": "range",
+                "type": "choice",
+                "ask": "진단 범위를 골라 주세요",
+                "options": [
+                  { "key": "core", "label": "핵심 2개 부서 · 2주", "rec": true, "points": ["리스크 낮음", "빠른 성과"] },
+                  { "key": "all", "label": "전사 진단 · 4주", "points": ["범위 넓음", "예산 큼"] },
+                  { "key": "pilot", "label": "파일럿 1개 · 1주", "points": ["가볍게 시작"] }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T261210-2",
+          "title": "최종 리포트 목차 확인",
+          "from": "lead",
+          "to": "owner",
+          "kind": "approve",
+          "project": "K-302",
+          "created": "2026-12-10",
+          "question": "리포트 목차를 이대로 확정해도 될까요?",
+          "show": "1. 요약\n2. 진단 결과\n3. 개선안\n4. 실행 일정\n5. 부록",
+          "confirm": {
+            "why": "목차가 바뀌면 작성 시간이 하루 더 필요합니다",
+            "questions": [
+              { "id": "toc", "type": "approve", "ask": "목차 괜찮으세요?", "show": "1. 요약\n2. 진단 결과\n3. 개선안\n4. 실행 일정\n5. 부록" }
+            ]
+          }
+        },
+        {
+          "id": "T261209-3",
+          "title": "킥오프 자료 준비",
+          "from": "owner",
+          "to": "lead",
+          "kind": "task",
+          "project": "K-301",
+          "created": "2026-12-09",
+          "question": "킥오프 미팅 자료를 준비해 주세요.",
+          "steps": ["일정·참석자 정리", "질문지 12개", "사전 자료 요청 메일 초안"],
+          "status": "answered",
+          "answer": "자료 준비 완료 — 링크는 메일로 전달",
+          "answered_at": "2026-12-10T09:40:00+09:00"
+        },
+        {
+          "id": "T261207-4",
+          "title": "경쟁사 사례 3건 정리",
+          "from": "lead",
+          "to": "owner",
+          "kind": "info",
+          "project": "K-301",
+          "created": "2026-12-07",
+          "question": "산업별 자동화 사례 3건을 정리했습니다. 참고만 하세요."
+        }
+      ]
+    }
+  ]
+}

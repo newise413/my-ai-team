@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+workbench/data.local.json
+_site/
+.pytest_cache/
+*.log
+config/pii_blocklist.local.txt

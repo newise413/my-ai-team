@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Team — 작업대</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+
+<style>
+/* 레이아웃: 왼쪽 메뉴 + 오른쪽 카드. 밝은 회색 바탕·흰 카드·1px 테두리, 강조는 검정, 포인트 1색(주황)은 '리드 차례'·주의에만
+   (리드 10/29 인터뷰·89번 레퍼런스 28 Geist·14·12 Ops Loops·06 Taskly → 시안 B 한눈 보드형) */
+:root {
+  --paper: #F4F4F5;      /* 바탕 */
+  --sheet: #FFFFFF;      /* 카드 */
+  --ink: #111113;
+  --muted: #6B6B73;
+  --rule: #E7E7EA;
+  --soft: #F4F4F5;
+  --amber: #FF6B2C;      /* 포인트 1색 */
+  --amber-soft: rgba(255,107,44,.12);
+  --amber-ink: #C2410C;
+  --good: #111113; --good-bg: #EDEDEF;
+  --warn: #C2410C; --warn-bg: rgba(255,107,44,.12);
+  --bad: #C2410C;  --bad-bg: rgba(255,107,44,.16);
+  --f-body: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --f-hand: var(--f-body);
+  --f-mono: D2Coding, "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #111113; --sheet: #1A1A1D; --ink: #EDEDEF; --muted: #A0A0A8; --rule: #2A2A2E; --soft: #222226;
+  --amber: #FF7A3D; --amber-soft: rgba(255,122,61,.16); --amber-ink: #FF9B6B;
+  --good: #EDEDEF; --good-bg: #2A2A2E; --warn: #FF9B6B; --warn-bg: rgba(255,122,61,.16);
+  --bad: #FF9B6B; --bad-bg: rgba(255,122,61,.2); color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.55; margin: 0 }
+a { color: inherit; text-underline-offset: 3px }
+code, .mono { font-family: var(--f-mono); font-size: 12.5px }
+.app { display: grid; grid-template-columns: 228px minmax(0,1fr); min-height: 100vh }
+.side { position: sticky; top: env(safe-area-inset-top,0px); align-self: start; height: 100vh; padding: 22px 14px 22px max(16px, env(safe-area-inset-left,0px)); border-right: 1px solid var(--rule); background: #FAFAFA; display: flex; flex-direction: column; gap: 18px; overflow-y: auto }
+.brand { display: flex; flex-direction: column; gap: 2px; padding-left: 8px }
+.brand b { font-size: 19px; font-weight: 900; letter-spacing: .06em }
+.brand span { color: var(--muted); font-size: 12px }
+.nav { display: flex; flex-direction: column; gap: 2px }
+.nav-group { font-size: 11px; color: var(--muted); letter-spacing: .08em; padding: 10px 8px 4px }
+.nav a { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; text-decoration: none; font-weight: 500 }
+.nav a:hover { background: var(--sheet) }
+.nav a[aria-current="page"] { background: var(--sheet); box-shadow: 0 0 0 1px var(--rule); font-weight: 700 }
+.nav .cnt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums }
+.side-foot { margin-top: auto; font-size: 11.5px; color: var(--muted); padding-left: 8px; display: flex; flex-direction: column; gap: 4px }
+main { min-width: 0; padding-block: 22px 60px; padding-left: 28px; padding-right: max(16px, env(safe-area-inset-right,0px)) }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px }
+.top h1 { margin: 0; font-size: 22px; font-weight: 800; text-wrap: balance }
+.top .meta { display: flex; gap: 8px; flex-wrap: wrap }
+.view { display: flex; flex-direction: column; gap: 18px; max-width: 1180px }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: 20px 22px; min-width: 0 }
+.sheet > h2 { margin: 0 0 4px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.sheet > .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px }
+.mark { background: linear-gradient(transparent 52%, var(--amber-soft) 52%, var(--amber-soft) 92%, transparent 92%); padding: 0 2px }
+/* 오늘 — 한눈 보드(시안 B): 숫자 4칸 + 카드 2×2 */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px }
+.kpi { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: 18px 20px; text-decoration: none; color: inherit; display: block }
+a.kpi:hover { border-color: var(--ink) }
+.kpi .kl { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px }
+.kpi .ki { width: 28px; height: 28px; border-radius: 8px; background: var(--soft); display: inline-grid; place-items: center; font-size: 13px; color: var(--ink) }
+.kpi .kn { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 2px; font-variant-numeric: tabular-nums }
+.kpi .kn.me { color: var(--amber) }
+.kpi .kc { color: var(--muted); font-size: 12.5px } .kpi .kc b { color: var(--ink); font-weight: 600 }
+.board { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px }
+.board .sheet > h2 { justify-content: space-between; margin-bottom: 12px }
+.board .sheet > h2 a { font-size: 12.5px; font-weight: 500; color: var(--muted); text-decoration: none }
+.board .sheet > h2 a:hover { color: var(--ink) }
+.bd-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule) }
+.bd-row:first-of-type { border-top: 0; padding-top: 2px }
+.bd-row .t { flex: 1; min-width: 0 } .bd-row .t b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bd-row .t small { color: var(--muted); font-size: 12.5px }
+.bd-row .bx { width: 16px; height: 16px; border: 1.5px solid #C9C9CF; border-radius: 5px; flex: none }
+.bd-row img { width: 72px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: var(--soft); flex: none }
+.pill.me { color: #fff; background: var(--amber) }
+.stg { margin-bottom: 16px } .stg:last-child { margin-bottom: 0 }
+.stg .sh { display: flex; justify-content: space-between; gap: 10px; align-items: baseline }
+.stg .sh b { font-size: 14px } .stg .sh small { color: var(--muted); font-size: 12.5px }
+.segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; margin: 10px 0 6px }
+.segs i { height: 8px; border-radius: 3px; background: repeating-linear-gradient(135deg, #E4E4E7 0 3px, #F1F1F3 3px 6px) }
+.segs i.d { background: #D4D4D8 } .segs i.n { background: var(--ink) }
+.segl { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; font-size: 10.5px; color: var(--muted) }
+.segl span { overflow: hidden; white-space: nowrap; text-overflow: clip }
+details.more { margin-top: 4px } details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 2px; list-style: none }
+details.more > summary::before { content: "▸ "; } details.more[open] > summary::before { content: "▾ " }
+details.more > .view { margin-top: 12px; max-width: none }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)) } .board { grid-template-columns: 1fr } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent }
+.pill.good { color: var(--good); background: var(--good-bg) }
+.pill.warn { color: var(--warn); background: var(--warn-bg) }
+.pill.bad { color: var(--bad); background: var(--bad-bg) }
+.pill.mute { color: var(--muted); border-color: var(--rule) }
+.tbl-wrap { overflow-x: auto; margin: 0 -4px }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 8px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; background: var(--sheet); position: sticky; top: 0 }
+td { padding: 9px 8px; border-bottom: 1px solid var(--rule); vertical-align: top }
+tr:last-child td { border-bottom: 0 }
+.nw { white-space: nowrap }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.th-sort { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; color: inherit; font: inherit }
+.th-sort:hover, th[aria-sort="ascending"] .th-sort, th[aria-sort="descending"] .th-sort { color: var(--ink) }
+.th-sort:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 2px }
+.th-sort .arr { font-size: 10px; opacity: .55 }
+.small { font-size: 12px; color: var(--muted) }
+.why { color: var(--muted); font-size: 12.5px }
+/* 관문 신호등 */
+.gate { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; font-weight: 800 }
+.gate.ok { background: var(--good-bg); color: var(--good) }
+.gate.no { background: var(--soft); color: var(--muted) }
+/* 큰 상태 띠 */
+.banner { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 10px; border: 1px solid var(--rule); background: var(--sheet) }
+.banner .lamp { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 900 }
+.banner.closed .lamp { background: var(--bad-bg); color: var(--bad) }
+.banner.open .lamp { background: var(--good-bg); color: var(--good) }
+.banner h2 { margin: 0; font-size: 18px }
+.banner p { margin: 2px 0 0; color: var(--muted) }
+/* 손글씨 메모 — 채널 질문 메모와 같은 결 */
+.memo { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px 12px; position: relative }
+.memo .lab { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--ink) }
+.memo ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px }
+.memo .opt { color: var(--muted); font-size: 12.5px }
+pre.msg { white-space: pre-wrap; background: var(--paper); border: 1px dashed var(--rule); border-radius: 6px; padding: 12px; margin: 10px 0 0; font-family: var(--f-body); font-size: 13px }
+/* 오너께 보낸 요청 — 제목을 누르면 보낸 원문 */
+.br-it > summary { cursor: pointer; list-style: none }
+.br-it > summary::-webkit-details-marker { display: none }
+.br-it > summary::before { content: "▸ "; color: var(--muted); font-size: 11px }
+.br-it[open] > summary::before { content: "▾ " }
+.br-it > summary:hover b { text-decoration: underline; text-underline-offset: 3px }
+.br-it > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 2px }
+.br-it pre.msg { max-height: 460px; overflow: auto; line-height: 1.6 }
+.br-it .br-h { color: var(--amber-ink) }
+button, select, input { font: inherit; color: inherit }
+.btn { background: var(--ink); color: var(--sheet); border: 0; border-radius: 6px; padding: 7px 12px; font-weight: 600; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule) }
+.btn:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+select, input[type=search] { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px }
+.list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px }
+.done-h { margin: 16px 0 6px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px }
+details.sheet > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px }
+details.sheet + details.sheet { margin-top: 12px }
+/* 기획 검수 — 회차 묶음 안의 카드 목록 */
+.plan-ep > summary::before, .plan-card > summary::before { content: "▸"; color: var(--muted); font-size: 12px; transition: transform .15s }
+.plan-ep[open] > summary::before, .plan-card[open] > summary::before { transform: rotate(90deg) }
+.plan-ep > summary h2 { margin: 0; font-size: 16px; font-weight: 800 }
+.plan-ep .plan-list { margin-top: 14px; display: flex; flex-direction: column; border-top: 1px solid var(--rule) }
+.plan-card { border-bottom: 1px solid var(--rule) }
+.plan-card > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: auto auto minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 4px }
+.plan-card > summary::-webkit-details-marker, .plan-ep > summary::-webkit-details-marker { display: none }
+.plan-card > summary:hover { background: var(--paper) }
+.plan-card[open] > summary { background: var(--amber-soft) }
+.plan-card > summary:focus-visible, .plan-ep > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+.plan-t { display: flex; flex-direction: column; min-width: 0 }
+.plan-t b { font-weight: 700; text-wrap: pretty }
+.plan-card > .tbl-wrap { margin: 4px 0 14px }
+/* 주제 레이더 — 정렬 막대·썸네일 피드 */
+.sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px }
+.sortbar .seg .rk { font-size: 10.5px; font-weight: 800; margin-right: 3px; color: var(--amber-ink) }
+.sortbar .seg[aria-pressed="true"] .rk { color: var(--amber) }
+.th-sort .rk { font-size: 10px; font-weight: 800; color: var(--amber-ink); background: var(--amber-soft); border-radius: 3px; padding: 0 4px; margin-left: 2px }
+.rd-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px }
+.rd-tile { position: relative; display: block; aspect-ratio: 16/9; overflow: hidden; border-radius: 4px; background: var(--paper); text-decoration: none; color: #fff }
+.rd-tile img { width: 100%; height: 100%; object-fit: cover; display: block }
+.rd-tile .ov { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 10px 12px; background: linear-gradient(transparent 20%, rgba(0,0,0,.82)); opacity: 0; font-size: 12.5px; line-height: 1.35 }
+.rd-tile .ov b { font-size: 13px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.rd-tile .ov .nums { display: flex; flex-wrap: wrap; gap: 2px 10px; font-variant-numeric: tabular-nums }
+.rd-tile .ov .nums span { white-space: nowrap }
+.rd-tile .ov .nums i { font-style: normal; opacity: .7; margin-right: 3px }
+.rd-tile:hover .ov, .rd-tile:focus-visible .ov { opacity: 1 }
+.rd-tile:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+@media (prefers-reduced-motion: no-preference) { .rd-tile .ov { transition: opacity .18s ease } .rd-tile img { transition: transform .25s ease } .rd-tile:hover img { transform: scale(1.04) } }
+@media (hover: none) { .rd-tile .ov { opacity: 1; background: linear-gradient(transparent 45%, rgba(0,0,0,.8)) } .rd-tile .ov b { display: none } }
+/* 지표 칸 */
+.stat { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--sheet) }
+.stat b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums }
+.stat span { font-size: 12px; color: var(--muted) }
+.src { font-size: 10.5px; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; margin-left: 4px; white-space: nowrap }
+/* 등급(뷰트랩식 점 + 글자) */
+.g { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-weight: 700; font-size: 12.5px; min-width: 52px }
+.g i { font-style: normal; letter-spacing: 1px; font-size: 9px }
+.g.Great { color: var(--good) } .g.Good { color: var(--good); opacity: .8 } .g.Normal { color: var(--warn) } .g.Worst { color: var(--bad) } .g.none { color: var(--muted); font-weight: 400 }
+.g.Bad { color: var(--warn); opacity: .75 } .g .gn { font-size: 13px; font-variant-numeric: tabular-nums }
+/* 뷰트랩식 레이더(11/15): 메뉴 줄 · 필터 창 · 영상 상세 창 */
+.vt-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--rule) }
+.vt-tabs .seg { padding: 6px 14px; font-weight: 700; border-radius: 999px }
+.vt-head { display: flex; flex-direction: column; gap: 8px }
+.vt-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 }
+.vt-stats .stat { padding: 10px 12px } .vt-stats .stat b { font-size: 18px }
+.vt-thumb { all: unset; cursor: pointer; display: block; position: relative; border-radius: 4px }
+.vt-thumb:focus-visible, .vt-link:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+.vt-thumb .rk { position: absolute; left: 4px; top: 4px; background: var(--ink); color: var(--sheet); font-size: 10.5px; font-weight: 800; padding: 0 5px; border-radius: 3px }
+.vt-link { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+.vt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 12px; min-height: 24px }
+.vt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--soft) }
+.vt-pick .btn { padding: 4px 10px } .vt-pick input, .vt-in { font: inherit; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); min-width: 0 }
+.vt-in { flex: 0 1 240px } .btn:disabled { opacity: .5; cursor: default }
+#v-radar td input[type=checkbox], #v-radar th input[type=checkbox] { width: 16px; height: 16px }
+.vt-steps { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px }
+.vt-steps li { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px }
+.vt-steps li > span:first-of-type { color: var(--muted) }
+.vt-dlg { border: 1px solid var(--rule); border-radius: 16px; padding: 0; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); background: var(--sheet); color: var(--ink); overflow: hidden }
+.vt-dlg[open] { display: flex; flex-direction: column }
+.vt-dlg::backdrop { background: rgba(0,0,0,.45) }
+.vt-dh, .vt-df { display: flex; align-items: center; gap: 10px; padding: 14px 18px; flex: 0 0 auto; flex-wrap: wrap }
+.vt-dh { justify-content: space-between; border-bottom: 1px solid var(--rule) } .vt-dh h2 { margin: 0; font-size: 16px }
+.vt-df { border-top: 1px solid var(--rule) }
+.vt-db { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-height: 0 }
+.vt-db > * { flex: 0 0 auto }
+.vt-db h3 { margin: 6px 0 0; font-size: 14px }
+.vt-f { display: flex; flex-direction: column; gap: 6px }
+.vt-fh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap }
+.vt-hist { display: flex; align-items: flex-end; gap: 2px; height: 44px }
+.vt-hist i { flex: 1; background: var(--rule); border-radius: 2px 2px 0 0 } .vt-hist i.on { background: var(--ink) }
+.vt-rng { display: flex; align-items: center; gap: 8px } .vt-rng input { flex: 1; min-width: 0 }
+.vt-dlg input[type=number], .vt-dlg input[type=date], .vt-dlg input[type=search] { font: inherit; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink) }
+.vt-top { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px }
+.vt-big { position: relative; display: block; border-radius: 8px; overflow: hidden; aspect-ratio: 16/9; background: var(--paper) }
+.vt-big img { width: 100%; height: 100%; object-fit: cover; display: block }
+.vt-big span { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.8); color: #fff; font-size: 11.5px; padding: 1px 5px; border-radius: 3px }
+.vt-desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); max-height: 160px; overflow-y: auto }
+.vt-cm { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; overflow-wrap: anywhere }
+.vt-chart { width: 100%; height: auto; color: var(--muted); display: block }
+.vt-chart .ax { stroke: var(--rule) } .vt-chart .est { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 4 }
+.vt-chart .real { fill: none; stroke: var(--amber); stroke-width: 2.5 } .vt-chart circle { fill: var(--amber) }
+.vt-axis { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.vt-pops { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
+.vt-pop { display: flex; flex-direction: column; gap: 2px; text-decoration: none; font-size: 12.5px }
+.vt-pop img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; background: var(--paper) }
+.vt-pop b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600 }
+@media (max-width: 560px) { .vt-top { grid-template-columns: 1fr } .vt-dh, .vt-df, .vt-db { padding-left: 14px; padding-right: 14px } }
+.thumb { width: 96px; min-width: 96px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: var(--paper); display: block }
+/* 파이프라인 */
+.track { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 4px }
+.st { flex: 1 0 88px; padding: 10px 8px; border-top: 3px solid var(--rule); font-size: 12px; display: flex; flex-direction: column; gap: 2px }
+.st .who { font-size: 11px; color: var(--muted) }
+.st.done { border-top-color: var(--ink) }
+.st.now { border-top-color: var(--amber); background: var(--amber-soft) }
+.gk { flex: 0 0 auto; align-self: center; margin: 0 2px; width: 26px; height: 26px; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 800 }
+.gk span { transform: rotate(-45deg) }
+.gk.ok { background: var(--good-bg); color: var(--good) } .gk.no { background: var(--bad-bg); color: var(--bad) }
+/* 하네스 hook 카드 */
+.hook { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.hook .ev { font-size: 11.5px; color: var(--muted) }
+.hook .pill { align-self: flex-start }
+.hook b { font-family: var(--f-mono); font-size: 13.5px }
+.bar { height: 8px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); overflow: hidden; width: 90px }
+.bar > i { display: block; height: 100%; background: var(--amber) }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--rule); border-radius: 6px; padding: 3px 8px; font-size: 12px; max-width: 100% }
+.chip small { color: var(--muted) }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 8px }
+.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-ink); display: grid; place-items: center; font-weight: 800; font-size: 12px }
+.cmd { display: block; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; margin-top: 4px; overflow-x: auto; white-space: pre }
+.empty { border: 1px dashed var(--rule); border-radius: 8px; padding: 18px; color: var(--muted) }
+.empty b { color: var(--ink) }
+/* 아이디어·레퍼런스 — 썸네일 격자. 꼬리표는 네모(둥근 알약 안 씀) */
+.rf-filters { display: flex; flex-direction: column; gap: 8px }
+.rf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.rf-row > .lab { width: 40px; flex: 0 0 auto; font-size: 12px; color: var(--muted) }
+.seg { background: transparent; border: 1px solid var(--rule); border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 13px; font-weight: 500 }
+.seg:hover { border-color: var(--muted) }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink) }
+.seg .n { font-size: 11px; opacity: .65; margin-left: 4px; font-variant-numeric: tabular-nums }
+.rf-tag { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); font-size: 13px }
+.rf-tag:hover { color: var(--ink); text-decoration: underline }
+.rf-tag[aria-pressed="true"] { color: var(--ink); font-weight: 700; background: linear-gradient(transparent 55%, var(--amber-soft) 55%) }
+.rf-q { flex: 1 1 220px; min-width: 0 }
+.rf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px }
+.rf-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0 }
+.rf-shot { display: block; aspect-ratio: 16/9; background: var(--paper); border-bottom: 1px solid var(--rule) }
+.rf-shot img { width: 100%; height: 100%; object-fit: cover; display: block }
+.rf-shot.note { display: grid; place-items: center; padding: 16px; background: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px), var(--sheet) }
+.rf-shot.note span { font-family: var(--f-hand); font-size: 28px; line-height: 1.15; text-align: center }
+.rf-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1 }
+.rf-labels { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11.5px }
+.rf-labels span { border: 1px solid var(--rule); border-radius: 3px; padding: 0 6px; color: var(--muted) }
+.rf-labels .kind { border-color: var(--ink); color: var(--ink); font-weight: 700 }
+.rf-labels .kind.idea { border-color: var(--amber); color: var(--amber-ink) }
+.rf-labels .id { border: 0; padding: 0; margin-left: auto; font-family: var(--f-mono) }
+.rf-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4; text-wrap: pretty }
+.rf-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 8px }
+.rf-meta b { font-weight: 600; color: var(--ink) }
+.rf-memo { border-top: 1px dashed var(--rule); padding-top: 8px; font-size: 13px; white-space: pre-wrap }
+.vc-apply { background: var(--soft); border-radius: 8px; padding: 10px 14px; margin: 4px 0 12px }
+.vc-apply ol { margin: 4px 0 0; padding-left: 20px }
+.vc-cols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px }
+@media (max-width: 1100px) { .vc-cols { grid-template-columns: 1fr } }
+.vc-col h3 { font-size: 14px; margin: 0 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px }
+.vc-item { margin: 0 0 10px }
+.vc-point { font-weight: 600 }
+.vc-q { font-size: 12.5px; color: var(--muted); margin-top: 2px }
+.rf-memo .hand { font-family: var(--f-hand); font-size: 21px; line-height: 1; color: var(--amber-ink); display: block; margin-bottom: 2px }
+.rf-acts { display: flex; gap: 8px; margin-top: auto; padding-top: 4px }
+.rf-acts .btn { padding: 3px 9px; font-size: 12px; text-decoration: none }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0,1fr) }
+  .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 14px max(16px, env(safe-area-inset-right,0px)) 10px max(16px, env(safe-area-inset-left,0px)) }
+  .nav { flex-direction: row; flex-wrap: wrap } .nav-group, .side-foot { display: none }
+  main { padding-left: max(16px, env(safe-area-inset-left,0px)) }
+  .grid2, .grid4 { grid-template-columns: minmax(0,1fr) }
+  .banner { grid-template-columns: auto minmax(0,1fr) }
+  .banner > :last-child { grid-column: 1 / -1 }
+}
+@media (prefers-reduced-motion: no-preference) { .nav a { transition: background .15s } }
+/* 오너 확인함 (harness/confirm.py · bridge/README '오너 확인함') — 고르고·승인하고·의견까지 이 화면에서 */
+.cf-sum { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline }
+.cf-sum .big { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1 }
+.cf-todo { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none }
+.cf-todo a { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; text-decoration: none; padding: 6px 8px; border-radius: 6px }
+.cf-todo a:hover { background: var(--paper) }
+.cf-card { scroll-margin-top: 16px }
+.cf-card.sent { box-shadow: inset 3px 0 0 var(--good) }
+.cf-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center }
+.cf-head h2 { margin: 0; font-size: 17px; font-weight: 800; text-wrap: balance; min-width: 0 }
+.cf-why { margin: 8px 0 0; color: var(--muted); font-size: 13px; max-width: 72ch }
+.cf-q { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.cf-ask { font-weight: 700; font-size: 15px; text-wrap: balance }
+.cf-ask .cf-n { color: var(--amber-ink); margin-right: 4px }
+.cf-opts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px }
+@media (max-width: 900px) { .cf-opts { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.cf-opt { text-align: left; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 10px; padding: 0; cursor: pointer; display: flex; flex-direction: column; overflow: hidden; min-width: 0 }
+.cf-opt:hover { border-color: var(--muted) }
+.cf-opt[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--amber) }
+.cf-opt img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; max-width: 100%; background: var(--paper) }
+.cf-ob { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px }
+.cf-ol { display: flex; gap: 8px; align-items: flex-start; font-weight: 700 }
+.cf-key { flex: none; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--rule); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800 }
+.cf-opt[aria-pressed="true"] .cf-key { background: var(--ink); color: var(--sheet); border-color: var(--ink) }
+.cf-opt ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; display: flex; flex-direction: column; gap: 2px }
+.cf-pick { font-size: 12px; font-weight: 700; color: var(--amber-ink); margin-top: auto }
+.cf-show { white-space: pre-wrap; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; margin: 0; font-family: var(--f-body); font-size: 13.5px; line-height: 1.65; max-height: 340px; overflow: auto }
+.cf-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px }
+.cf-gal figure { margin: 0; display: flex; flex-direction: column; gap: 4px }
+.cf-gal img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; border: 1px solid var(--rule) }
+.cf-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; max-width: 80ch }
+.cf-verdict { display: flex; gap: 8px; flex-wrap: wrap }
+.cf-vb { border: 1.5px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 7px 16px; font-weight: 700; cursor: pointer }
+.cf-vb:hover { border-color: var(--muted) }
+.cf-vb[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink) }
+.cf-vb.fix[aria-pressed="true"] { background: var(--bad); border-color: var(--bad) }
+.cf-in, .cf-note { width: 100%; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font: inherit; color: inherit; box-sizing: border-box; resize: vertical }
+.cf-in:focus-visible, .cf-note:focus-visible, .cf-opt:focus-visible, .cf-vb:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+.cf-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.cf-links a { display: inline-flex; gap: 4px; align-items: center; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; font-size: 12.5px; text-decoration: none; background: var(--sheet) }
+.cf-links a:hover { border-color: var(--ink) }
+.cf-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px }
+.cf-send { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.cf-send .btn { padding: 9px 18px; font-size: 14px }
+.cf-msg { font-size: 12.5px; color: var(--muted) }
+.cf-msg.err { color: var(--bad) }
+.cf-got { background: var(--good-bg); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px }
+.cf-done td:first-child { min-width: 0 }
+@media (max-width: 560px) { .cf-opts, .cf-gal { grid-template-columns: 1fr } .cf-sum .big { font-size: 28px } }
+
+/* ---- my-ai-team additions (런칭 · AI 팀 · 위자드) ---- */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}}
+.ai-card{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--sheet);display:flex;flex-direction:column;gap:8px}
+.ai-card h3{margin:0;font-size:14px}
+.ai-card .role{color:var(--muted);font-size:12px}
+.ai-kv{display:grid;grid-template-columns:54px 1fr;gap:4px 10px;font-size:12px;align-items:center;margin:0}
+.ai-kv dt{color:var(--muted);font-weight:700}
+.ai-kv dd{margin:0;display:flex;gap:5px;flex-wrap:wrap}
+.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.ai-grid{grid-template-columns:1fr}}
+.chain{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.chain .step{border:1px solid var(--rule);border-radius:9px;padding:7px 10px;background:var(--soft);min-width:110px;display:flex;flex-direction:column;gap:2px}
+.chain .step b{font-size:12.5px}
+.chain .step span{font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.chain .arrow{align-self:center;color:var(--muted)}
+.chain.par .step{border-color:var(--amber);background:var(--amber-bg)}
+.camp{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--sheet);display:flex;flex-direction:column;gap:10px}
+.camp .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.camp .dday{font-family:var(--mono);font-weight:700;color:var(--amber-ink);background:var(--amber-bg);border-radius:99px;padding:2px 9px;font-size:12px}
+.prog{height:6px;background:var(--rule);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--amber)}
+.camp ul.cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.camp ul.cl li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px}
+.camp ul.cl input{margin-top:2px;accent-color:var(--amber)}
+.camp ul.cl .g{color:var(--muted);font-size:11px;min-width:44px}
+.wiz{position:fixed;inset:0;z-index:80;background:rgba(17,17,19,.45);display:grid;place-items:center;padding:16px}
+.wiz .box{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.wiz h2{margin:0 0 4px}
+.wiz .dots{display:flex;gap:6px;margin:12px 0 16px}
+.wiz .dots i{height:3px;flex:1;background:var(--rule);border-radius:2px}
+.wiz .dots i.on{background:var(--amber)}
+.wiz .preset{border:1px solid var(--rule);border-radius:10px;padding:12px;cursor:pointer;background:var(--sheet);display:flex;flex-direction:column;gap:4px;text-align:left}
+.wiz .preset.on{border-color:var(--amber);background:var(--amber-bg)}
+.wiz .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wiz input,.wiz select{background:var(--sheet);border:1px solid var(--rule);border-radius:7px;padding:7px 9px;font:inherit;color:inherit;width:100%}
+.wiz label{font-size:12px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:4px}
+</style>
+
+<div class="app">
+  <aside class="side" aria-label="메뉴">
+    <div class="brand"><b id="brandName">My AI Team</b><span id="brandTag">git으로 주고받는 1인 기업 작업대</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="foot"></div>
+  </aside>
+  <main>
+    <div class="top"><h1 id="vtitle">오늘 할 일</h1><div class="meta" id="topmeta"></div></div>
+    <section class="view" id="v-confirm" data-view="confirm" hidden></section>
+    <section class="view" id="v-today" data-view="today"></section>
+    <section class="view" id="v-done" data-view="done" hidden></section>
+    <section class="view" id="v-kpi" data-view="kpi" hidden></section>
+    <section class="view" id="v-radar" data-view="radar" hidden></section>
+    <section class="view" id="v-episodes" data-view="episodes" hidden></section>
+    <section class="view" id="v-plans" data-view="plans" hidden></section>
+    <section class="view" id="v-refs" data-view="refs" hidden></section>
+    <section class="view" id="v-voice" data-view="voice" hidden></section>
+    <section class="view" id="v-requests" data-view="requests" hidden></section>
+    <section class="view" id="v-bridge" data-view="bridge" hidden></section>
+    <section class="view" id="v-launch" data-view="launch" hidden></section>
+    <section class="view" id="v-ai" data-view="ai" hidden></section>
+    <section class="view" id="v-harness" data-view="harness" hidden></section>
+    <section class="view" id="v-handover" data-view="handover" hidden></section>
+  </main>
+</div>
+<div class="wiz" id="wiz" hidden></div>
+
+<script>
+window.__errs = [];
+window.addEventListener("error", function (e) { window.__errs.push(String(e.message)); document.documentElement.setAttribute("data-errors", window.__errs.join(" | ")); });
+let DATA = {}; // /api/data 또는 data.json 에서 채웁니다
+
+const VIEWS = [
+  ["confirm", "오너 확인", "매일"], ["today", "오늘", "매일"], ["done", "오늘 한 일", "매일"], ["kpi", "성과·ROI", "매일"], ["requests", "수정 요청", "매일"], ["bridge", "오너께 보낸 요청", "매일"], ["radar", "주제 레이더", "기획"],
+  ["episodes", "회차 파이프라인", "기획"], ["plans", "기획 검수", "기획"], ["refs", "아이디어·레퍼런스", "기획"], ["voice", "시청자 반응", "기획"],
+  ["launch", "런칭·캠페인", "운영"], ["ai", "AI 팀", "설정"],
+  ["harness", "운영 점검", "점검"], ["handover", "인수인계", "점검"],
+];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("ko-KR");
+const short = n => n == null ? "–" : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "만" : fmt(n);
+const gateName = k => (DATA.gates.find(g => g.key === k) || {}).name || k;
+const stageName = k => (DATA.stages.find(s => s.key === k) || {}).name || k;
+const approved = (ep, g) => (ep.gates[g] || {}).status === "approved";
+const lamp = ok => `<span class="gate ${ok ? "ok" : "no"}" aria-label="${ok ? "승인" : "대기"}">${ok ? "✔" : "✖"}</span>`;
+const src = s => `<span class="src">${esc(s)}</span>`;
+
+function copyBtn(id) {
+  return `<button class="btn ghost" type="button" data-copy="${id}">복사</button>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const el = document.getElementById(b.dataset.copy);
+  const done = () => { b.textContent = "복사됨"; setTimeout(() => b.textContent = "복사", 1500); };
+  try {
+    navigator.clipboard.writeText(el.innerText).then(done, () => { selectText(el); b.textContent = "선택됨 · ⌘C"; });
+  } catch (_) { selectText(el); }
+});
+function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+/* ---------- 1. 오늘 할 일 ---------- */
+// 회차별 컨펌 판 바로가기(86번 적용계획 02, 리드 10/29 A안) — 고르기는 컨펌 판에서, 여기는 링크·마감·bridge 상태만
+function confirmCards() {
+  const cs = DATA.confirm || [];
+  if (!cs.length) return "";
+  const br = id => brItems().find(it => it.id === id);
+  return `<div class="sheet"><h2>컨펌 판 <span class="small" style="font-weight:500">오너가 링크 하나로 썸네일·인트로 첫 15초를 고르는 곳</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>회차</th><th>리드 추천</th><th>상태</th><th></th></tr></thead><tbody>
+    ${cs.map(c => { const it = br(c.bridge), done = it && brDone(it);
+      return `<tr><td><b>${esc(c.ep)}</b><div class="small">${esc(c.title)}</div><div class="small">마감 ${esc(c.deadline)}</div></td>
+      <td><div>썸네일 ${esc(c.rec_thumb) || "–"}</div><div class="small">인트로 ${esc(c.rec_intro) || "–"}</div></td>
+      <td><span class="pill ${done ? "good" : "warn"}">${done ? "오너 답 받음" : "오너 고르는 중"}</span>${it && it.result ? `<div class="small">${esc(it.result)}</div>` : ""}<div class="small">${esc(c.bridge)}</div></td>
+      <td><a class="btn" style="text-decoration:none;white-space:nowrap" href="${esc(c.url)}" target="_blank" rel="noopener">컨펌 판 열기</a></td></tr>`; }).join("")}
+    </tbody></table></div>
+    <p class="sub">오너가 고르면 <code>bridge/</code> 의 <code>## answer</code> 에 기록되고, 리드가 이어서 실행합니다.</p></div>`;
+}
+function vToday() {
+  const E = DATA.episodes, ep = E.episodes.find(e => e.id === E.active) || E.episodes[0];
+  const open = ep.token_open;
+  const pv = ep.plan_verdict || "카드 없음";
+  const pvWhy = { "카드 없음": "기획 카드가 아직 없습니다", "판정 대기": "기획 카드의 판단 항목이 리뷰어 판정 전입니다", "탈락": "기획 카드가 체크리스트 필수 항목에서 떨어졌습니다" }[pv] || "";
+  const qs = (ep.pending || []).slice(0, 3);
+  const msg = qs.length ? `오너, ${ep.id} 관련해서 ${qs.length}가지만 골라 주세요.\n\n` + qs.map((q, i) => `${i + 1}) ${q.q}\n   ${(q.options || []).join(" / ")}`).join("\n\n") + `\n\n번호로만 답 주셔도 됩니다!` : "";
+  const ck = DATA.checks || {}, st = DATA.selftest || {};
+  const blocks = Object.values(DATA.blocks_by_rule || {}).reduce((a, b) => a + b, 0);
+  // 순서(리드 요청을 지킨다): 컨펌 판 맨 위(10/29) → 한눈 보드(10/30 B안) → 확정 썸네일만(10/28) → 오너께 보낼 것·복사 → 토큰 게이트·회차별 관문
+  return `
+  ${confirmCards()}
+  ${todayBoard()}
+  ${ep.thumbs && ep.thumbs.length ? (() => {
+    // 메인엔 확정 썸네일만, 나머지 시안은 접어서 히스토리로(리드 10/28)
+    const fig = t => `<figure style="margin:0"><img class="thumbbig" style="width:100%;border-radius:6px;border:1px solid var(--rule)" src="${(ep.thumbs_data || {})[t] || `../../../${esc(ep.thumb_dir)}/${esc(t)}`}" alt="${esc(t)}" onerror="this.hidden=true"><figcaption class="small">${esc(t)}</figcaption></figure>`;
+    const pick = ep.thumb_pick || [];
+    const rest = ep.thumbs.filter(t => !pick.includes(t));
+    return `<div class="sheet"><h2>썸네일 ${pick.length ? '<span class="pill good">확정</span>' : '<span class="pill warn">선택 대기</span>'}</h2>
+      ${pick.length ? `<div class="grid2">${pick.map(fig).join("")}</div>` : ""}
+      ${rest.length ? `<details style="margin-top:12px"><summary class="small" style="cursor:pointer">지난 시안 ${rest.length}장 보기</summary><div class="grid2" style="margin-top:10px">${rest.map(fig).join("")}</div></details>` : ""}</div>`;
+  })() : ""}
+
+  <div class="grid2">
+    <div class="memo"><div class="lab">오너께 보낼 것 — ${qs.length}개</div>
+      ${qs.length ? `<ol>${qs.map(q => `<li>${esc(q.q)}<div class="opt">${esc((q.options || []).join(" / "))} · ${esc(q.src)}</div></li>`).join("")}</ol>
+      <pre class="msg" id="msg-ceo">${esc(msg)}</pre><div style="margin-top:8px">${copyBtn("msg-ceo")}</div>`
+      : `<p class="small">대기 중인 결정이 없습니다.</p>`}
+      ${(ep.pending || []).length > 3 ? `<p class="small">그 밖 ${(ep.pending.length - 3)}개는 다음에(한 번에 3개까지만 — 06번 과제5)</p>` : ""}
+    </div>
+    <div class="banner ${open ? "open" : "closed"}">
+    <div class="lamp">${open ? "✔" : "✖"}</div>
+    <div><h2>${esc(ep.id)} 토큰 게이트 ${open ? "열림 — 제작 작업 가능" : "닫힘 — 기획만"}</h2>
+      <p>${open ? "기획 카드가 체크리스트를 통과해 조립·렌더·패치를 해도 됩니다." : `<span class="mark">${esc(pvWhy)}</span>. 기획 카드가 체크리스트 필수 항목을 모두 통과하기 전에는 조립·렌더·패치·템플릿 빌드를 문지기 hook이 막습니다. <a href="#plans">기획 검수 보기</a>`}</p></div>
+    <div class="small">지금 단계<br><b style="color:var(--ink)">${esc(stageName(ep.stage))}</b></div>
+  </div>
+  </div>
+
+  <div class="sheet"><h2>회차별 관문</h2><p class="sub">토큰 게이트는 <b style="color:var(--ink)">기획 카드의 체크리스트 통과</b>로 열립니다. 사람의 결정(✔/✖)은 기록으로 남고, 급할 때만 사람이 <code>nw override</code>로 잠깐 엽니다.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>회차</th><th>단계</th><th>기획 카드</th><th>토큰 게이트</th>${DATA.gates.map(g => `<th>${esc(g.name)}</th>`).join("")}<th class="num">판 수</th></tr></thead><tbody>
+    ${E.episodes.map(e => `<tr><td><b>${esc(e.id)}</b><div class="small">${esc(e.title)}</div></td><td>${esc(stageName(e.stage))}</td>
+      <td><span class="pill ${VERDICT_PILL[e.plan_verdict] || "mute"}">${esc(e.plan_verdict || "카드 없음")}</span></td>
+      <td>${e.token_open ? '<span class="pill good">열림</span>' : '<span class="pill bad">닫힘</span>'}</td>
+      ${DATA.gates.map(g => `<td>${lamp(approved(e, g.key))}</td>`).join("")}<td class="num">${e.versions || 0}</td></tr>`).join("")}
+    </tbody></table></div><p class="small" style="margin:8px 0 0">썸네일·인트로·구성안·오너 최종 칸 = 사람 결정 기록(게이트와는 별개)</p></div>
+
+`;
+}
+
+// 오늘 — 한눈 보드(리드 10/30 B안): 숫자 4칸 + 오늘 제안 3 · 회차(단계 막대·리드 차례) · 오너께 보낸 요청 · 주제 레이더
+function todayBoard() {
+  const E = DATA.episodes, eps = E.episodes.filter(e => e.stage !== "done");
+  const act = [...eps].sort((a, b) => (a.id === E.active ? -1 : b.id === E.active ? 1 : 0));
+  const short1 = s => String(s).replace(/`[^`]+`/g, "").replace(/\s*→.*$/, "").replace(/\(.*?\)/g, "").trim();
+  const todos = act.flatMap(e => (e.next_human || []).filter(h => !DATA.gates.some(g => approved(e, g.key) && h.includes(`approve ${e.id} ${g.key}`))).map(h => ({ ep: e.id, h })));
+  const wait = brItems().filter(it => it.box === "owner" && !brDone(it)).sort((a, b) => a.sent.localeCompare(b.sent));
+  const sentN = brItems().filter(it => it.box === "owner").length, today = brToday();
+  const cf = typeof cfOpen === "function" ? cfOpen() : [];
+  const tm = new Date(Date.now() + 864e5), tmr = `${tm.getFullYear()}-${String(tm.getMonth() + 1).padStart(2, "0")}-${String(tm.getDate()).padStart(2, "0")}`;
+  const cfSoon = cf.filter(it => it.confirm && it.confirm.due && it.confirm.due <= tmr).length;
+  const ours = DATA.radar.filter(r => r.pool.startsWith("우리장르"));
+  const rd = ours.filter(r => r.subs_ratio != null).sort((a, b) => b.subs_ratio - a.subs_ratio).slice(0, 3);   // 작은 채널 적중(조회수 ÷ 구독자)
+  const great = ours.filter(r => r.subs_ratio >= 5).length;   // 조회수가 구독자의 5배 이상(11/15 전 '기여도 Great'과 같은 기준)
+  const sn = s => String(s.name).replace(/\s*\(.*$/, "");
+  const ST = DATA.stages, n = ST.length, T = DATA.today, picks = (T && T.picks) || [];
+  const kpi = (href, ico, lab, num, cmp, me) => `<a class="kpi" href="#${href}"><div class="kl"><span class="ki">${ico}</span>${lab}</div><div class="kn${me ? " me" : ""}">${num}</div><div class="kc">${cmp}</div></a>`;
+  const bars = e => { const k = ST.findIndex(s => s.key === e.stage);
+    return `<div class="stg"><div class="sh"><span><b>${esc(e.id)}</b> ${esc(e.title)}</span><small>${esc(sn({ name: stageName(e.stage) }))}</small></div>
+      <div class="segs" style="--n:${n}">${ST.map((s, i) => `<i class="${i < k ? "d" : i === k ? "n" : ""}" title="${esc(s.name)}"></i>`).join("")}</div>
+      <div class="segl" style="--n:${n}">${ST.map(s => `<span title="${esc(s.name)}">${esc(sn(s))}</span>`).join("")}</div></div>`; };
+  const doN = Object.values(TD.docs).filter(d => d.choice === "do").length;
+  return `<div class="kpis">
+    ${kpi("today", "✦", "오늘 제안", picks.length || "–", picks.length ? `${esc(T.date.slice(5).replace("-", "/"))} · '할게' <b>${doN}</b>` : "아침 08:50에 골라 와요")}
+    ${kpi("episodes", "✓", "리드 차례", todos.length, todos.length ? `<b>${esc(short1(todos[0].h)).slice(0, 18)}</b>${todos.length > 1 ? ` 외 ${todos.length - 1}` : ""}` : "할 일 없음", todos.length > 0)}
+    ${kpi("confirm", "↗", "오너 확인", cf.length, `${cfSoon ? `<b>마감 내일까지 ${cfSoon}</b> · ` : ""}보낸 요청 ${sentN}개 중 기다림 ${wait.length}`)}
+    ${kpi("radar", "◎", "주제 레이더", fmt(DATA.radar.length), `우리 장르 ${ours.length} · 구독자보다 많이 본 영상 <b>${great}</b>`)}
+  </div>
+  <div class="board">
+    <div class="sheet"><h2>오늘 제안 ${picks.length || ""} <span class="small" style="font-weight:500">${T ? esc(T.basis || "") : ""}</span></h2>
+      ${picks.length ? picks.map((p, i) => tdCard(T.date, i + 1, p)).join("") : '<p class="small">아직 오늘 제안이 없어요. 매일 아침 08:50에 브리핑·개선안·회차 상태·1만 명 커리큘럼을 보고 My AI Team에 가장 쓸모 있는 3개를 골라 옵니다.</p>'}
+      <p class="small" style="margin:10px 0 0" id="td-msg">${esc(TD.msg || (TD.state === "off" && picks.length ? "누른 것은 이 브라우저에 저장됩니다." : ""))}</p></div>
+    <div class="sheet"><h2>회차 어디까지 왔나 <a href="#episodes">파이프라인 →</a></h2>${act.map(bars).join("") || '<p class="small">진행 중인 회차가 없어요.</p>'}
+      <p class="small" style="margin:6px 0 14px">검정 = 지금 단계 · 회색 = 끝난 단계 · 빗금 = 남은 단계</p>
+      <h2 style="font-size:14px;margin:0 0 4px">리드 차례</h2>
+      ${todos.length ? todos.slice(0, 4).map(t => `<div class="bd-row"><div class="t"><b>${esc(t.ep)} ${esc(short1(t.h))}</b>${short1(t.h) !== t.h.trim() ? `<small>${esc(t.h).replace(/`([^`]+)`/g, "<code>$1</code>")}</small>` : ""}</div><span class="pill me">리드 차례</span></div>`).join("") : '<p class="small">리드 차례인 일이 없어요.</p>'}
+      ${(act[0] || {}).latest ? `<p class="small" style="margin:8px 0 0">최신 판: <code>${esc(act[0].latest)}</code></p>` : ""}</div>
+    <div class="sheet"><h2>오너께 보낸 요청 <a href="#bridge">${sentN}개 →</a></h2>
+      ${wait.length ? wait.slice(0, 3).map(it => { const d = brDays(it.sent, today); return `<div class="bd-row"><div class="t"><b>${esc(it.title)}</b><small>${brMd(it.sent)} 보냄 · ${esc(it.id)}</small></div><span class="pill ${d >= 3 ? "me" : "mute"}">${d === 0 ? "오늘" : d + "일째"}</span></div>`; }).join("") : '<p class="small">기다리는 요청이 없어요. 보낸 건 모두 처리됐습니다.</p>'}
+      ${wait.length > 3 ? `<p class="small" style="margin:8px 0 0">그 밖 ${wait.length - 3}개 기다리는 중 · <a href="#confirm">오너 확인 탭</a></p>` : ""}</div>
+    <div class="sheet"><h2>주제 레이더 — 구독자보다 훨씬 많이 본 영상 <a href="#radar">${fmt(DATA.radar.length)}개 →</a></h2>
+      ${rd.map(r => `<a class="bd-row" style="text-decoration:none;color:inherit" href="https://www.youtube.com/watch?v=${esc(r.id)}" target="_blank" rel="noopener"><img loading="lazy" src="${ytThumb(r)}" alt="" onerror="this.style.visibility='hidden'"><div class="t"><b>${esc(r.title)}</b><small>${esc(r.channel)} · 조회 ${short(r.views)} · 구독자의 ${Math.round(r.contrib)}배</small></div><span class="pill mute">${esc(r.contrib_g || "")}</span></a>`).join("")}</div>
+  </div>`;
+}
+
+/* ---------- 오늘 제안 3 (harness/today.py가 고르고, 반응은 공유 페이지 저장소 db: today) ---------- */
+let TD = { db: null, user: null, docs: {}, state: "loading", msg: "" };
+function tdCard(day, i, p) {
+  const id = `${day}-${i}`, ch = (TD.docs[id] || {}).choice;
+  const b = (k, label) => `<button type="button" class="${k === "do" ? "btn" : "btn ghost"}" style="padding:5px 12px;font-size:12.5px" data-td="${id}" data-ch="${k}" aria-pressed="${ch === k}">${ch === k ? "✓ " : ""}${label}</button>`;
+  return `<div class="bd-row" style="align-items:flex-start${ch === "no" || ch === "later" ? ";opacity:.55" : ""}"><div class="t">
+    <small style="color:var(--ink);font-weight:600">${esc(p.kind)} · ${esc(p.minutes)}분 · 쓸모 ${esc(p.total)}점</small>
+    <b style="white-space:normal;margin:2px 0">${esc(p.title)}</b><small>${esc(p.why)}</small><br>
+    <small>${p.source && p.source.url ? `<a href="${esc(p.source.url)}" target="_blank" rel="noopener">${esc(p.source.label || "출처")}</a>` : esc((p.source || {}).label || "")}${p.next ? ` · ${esc(p.next)}` : ""}</small></div>
+    <div style="display:flex;flex-direction:column;gap:6px;flex:none">${b("do", "할게")}${b("later", "다음에")}${b("no", "안 맞아")}</div></div>`;
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-td]");
+  if (!t) return;
+  const id = t.dataset.td, ch = t.dataset.ch, p = ((DATA.today || {}).picks || [])[+id.split("-").pop() - 1] || {};
+  if (!TD.db) { TD.msg = "누른 것은 이 브라우저에 저장됩니다."; render("today"); return; }
+  try {
+    if ((TD.docs[id] || {}).choice === ch) await TD.db.collection("today").doc(id).delete();   // 같은 걸 다시 누르면 취소
+    else await TD.db.collection("today").doc(id).set({ choice: ch, at: new Date().toISOString(), by: TD.user && TD.user.id ? await TD.user.id() : null, title: p.title || "", kind: p.kind || "" });
+    TD.msg = ch === "do" ? "'할게' — 다음 날 아침 적용 계획과 '누르면 시작' 카드로 이어져요." : "";
+  } catch (err) {
+    TD.msg = err && /permission|not_writer|denied|not_granted/i.test(String(err.code || err.message)) ? "저장 권한이 없어요(공유 '기여자' 이상 필요)." : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+    render("today");
+  }
+});
+function startToday() {
+  try { TD.docs = JSON.parse(localStorage.getItem("wb_today") || "{}"); } catch (_) { TD.docs = {}; }
+  TD.state = "on";
+  TD.db = { collection: () => ({ doc: id => ({
+    set: async v => { TD.docs[id] = v; try { localStorage.setItem("wb_today", JSON.stringify(TD.docs)); } catch (_) {} render("today"); },
+    delete: async () => { delete TD.docs[id]; try { localStorage.setItem("wb_today", JSON.stringify(TD.docs)); } catch (_) {} render("today"); },
+  }) }) };
+}
+
+/* ---------- 2. 성과·ROI ---------- */
+function vKpi() {
+  const T = DATA.targets, K = DATA.kpi.entries || [];
+  const eps = DATA.episodes.episodes;
+  const at = ["48h", "7d", "28d"];
+  const val = (ep, a, key) => { const r = K.filter(k => k.ep === ep && k.at === a && k[key] != null).pop(); return r ? r[key] : null; };
+  // 조회 1,000회당 구독 = 같은 입력 줄의 구독 ÷ 조회수 × 1000
+  const per1k = (ep, a) => { const r = K.filter(k => k.ep === ep && k.at === a && k.subs != null && k.views).pop(); return r ? Math.round(r.subs / r.views * 10000) / 10 : null; };
+  const rows = T.metrics.map(m => `<tr><td><b>${esc(m.label)}</b><div class="why">${esc(m.why)}</div></td>
+     <td class="num">${m.target == null ? '<span class="pill mute">미정</span>' : fmt(m.target) + esc(m.unit)}</td>
+     ${eps.map(e => at.map(a => { const v = m.key === "subs_per_1k" ? per1k(e.id, a) : val(e.id, a, m.key); return `<td class="num">${v == null ? "–" : fmt(v)}</td>`; }).join("")).join("")}</tr>`).join("");
+  const hours = id => { const r = K.filter(k => k.ep === id && k.hours != null).pop(); return r ? r.hours : null; };
+  const views = id => { const r = K.filter(k => k.ep === id && k.views != null).pop(); return r ? r.views : null; };
+  const br = DATA.blocks_by_rule || {};
+  const maxB = Math.max(1, ...Object.values(br));
+  const ruleTxt = id => (DATA.rules.find(r => r.id === id) || {}).rule || id;
+  return `
+  <div class="sheet"><h2>목표 대비 실제 ${src("YouTube Studio 입력")}</h2>
+    <p class="sub">목표 상태: <span class="mark">${esc(T.status)}</span>. 확정 전 숫자를 목표처럼 쓰지 않습니다.</p>
+    ${K.length ? "" : `<div class="empty" style="margin-bottom:14px"><b>아직 업로드 전이라 성과 숫자가 없습니다.</b> 업로드 48시간·7일 뒤 YouTube Studio에서 노출 클릭률·30초 유지율·평균 시청 비율·조회수·구독을 보고 한 줄로 입력하세요.
+      <p class="small">숫자는 <code>workbench/data.json</code> 의 <code>kpi.entries</code> 에 한 줄씩 추가합니다.</p></div>`}
+    <div class="tbl-wrap"><table><thead><tr><th>지표</th><th class="num">목표</th>${eps.map(e => at.map(a => `<th class="num">${esc(e.id)} ${a}</th>`).join("")).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="sheet"><h2>회차별 투입 ${src("파일 집계 · 리드 입력")}</h2><p class="sub">ROI = (조회수·구독) ÷ 리드 시간. 판 수가 줄면 같은 결과를 더 싸게 낸 것</p>
+      <div class="tbl-wrap"><table><thead><tr><th>회차</th><th class="num">완성본 판 수</th><th class="num">리드 시간</th><th class="num">조회수</th><th class="num">조회/시간</th></tr></thead><tbody>
+      ${eps.map(e => { const h = hours(e.id), v = views(e.id); return `<tr><td><b>${esc(e.id)}</b></td><td class="num">${e.versions || 0}</td><td class="num">${h == null ? "–" : fmt(h)}</td><td class="num">${v == null ? "–" : fmt(v)}</td><td class="num">${h && v ? fmt(Math.round(v / h)) : "–"}</td></tr>`; }).join("")}
+      </tbody></table></div>
+      <p class="small" style="margin:10px 0 0">EP1은 썸네일 약속이 늦게 정해져 인트로만 v3→v38까지 갔습니다(45·47·56번). EP2부터 토큰 게이트로 이 비용을 줄이는 것이 목표입니다.</p>
+    </div>
+    <div class="sheet"><h2>막은 낭비 ${src("events.jsonl")}</h2><p class="sub">문지기 hook이 실제로 막은 작업 수(규칙별)</p>
+      ${Object.keys(br).length ? `<div class="tbl-wrap"><table><tbody>${Object.entries(br).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td><code>${esc(k)}</code> ${esc(ruleTxt(k))}</td><td><div class="bar"><i style="width:${v / maxB * 100}%"></i></div></td><td class="num">${v}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">아직 막은 작업이 없습니다. 실제 작업 세션에서 막힐 때마다 여기에 쌓입니다.</div>`}
+      ${(DATA.approvals || []).length ? `<h3 style="font-size:13px;margin:14px 0 6px">최근 승인 기록</h3><ul class="list small">${DATA.approvals.slice().reverse().map(a => `<li>${esc(a.at.slice(5, 16))} ${esc(a.ep)} ${esc(gateName(a.gate || ""))} ${esc(a.kind)} · ${esc(a.by || a.reason || "")}</li>`).join("")}</ul>` : ""}
+    </div>
+  </div>`;
+}
+
+/* ---------- 3. 주제 레이더 ---------- */
+const DOTS = { Great: "●●●●●", Good: "●●●●", Normal: "●●●", Bad: "●●", Worst: "●" };
+const gcell = (g, v, note) => g ? `<span class="g ${g}" title="${esc(v)}${note ? " · " + esc(note) : ""}"><i>${DOTS[g]}</i>${g}</span>` : `<span class="g none" title="${esc(note || "")}">${note && note.startsWith("1회") ? "다시 재기" : "미측정"}</span>`;
+let RS = { pool: "우리장르", subs: "0", sorts: [{ k: "expo", dir: "desc" }], q: "", limit: 60, ko: true, view: "list",
+  tab: "find", src: "", hotDate: "", chan: "", chq: "", folder: "", num: false, pin: false, guide: false, chsort: null };
+const KO = /[가-힣]/;
+try { const saved = JSON.parse(localStorage.getItem("nw_radar") || "{}");
+  if (saved.sort && !saved.sorts) saved.sorts = [{ k: saved.sort, dir: saved.dir || "desc" }];   // 예전 저장값(정렬 하나)
+  delete saved.sort; delete saved.dir; Object.assign(RS, saved); } catch (_) {}
+if (!Array.isArray(RS.sorts)) RS.sorts = [{ k: "expo", dir: "desc" }];   // 빈 배열 = 전체 해제한 상태 그대로
+const GRADE = { Great: 4, Good: 3, Normal: 2, Bad: 1, Worst: 0 };
+// 정렬 기준(오너 결정: 표 머리글을 누르면 오름차순/내림차순). 값이 없는 행은 방향과 상관없이 맨 아래
+const SORT_KEYS = { views: r => [r.views], subs: r => [r.subs], contrib: r => [r.contrib], perf: r => [r.perf],
+  expo: r => [GRADE[r.expo_g], r.expo], vpd: r => [r.views_per_day], date: r => [+r.upload_date || null],
+  chv: r => [r.ch_videos], dur: r => [r.duration || null], likes: r => [r.likes] };
+// 등급이 있는 칸은 뒤에 다른 정렬이 걸려 있으면 등급 묶음(Great·Good·…)으로 비교 — 같은 등급 안에서 다음 순위 정렬이 살아 있게(리드 10/28)
+const GRADED = { contrib: r => GRADE[r.contrib_g], perf: r => GRADE[r.perf_g], expo: r => GRADE[r.expo_g] };
+const SORT_COLS = [["views", "조회수", true], ["subs", "구독자", true], ["contrib", "기여도"], ["perf", "성과도"], ["expo", "노출 확률"], ["chv", "총 영상 수", true], ["date", "게시일", true]];
+const SORT_NAME = Object.fromEntries([...SORT_COLS, ["vpd", "하루 조회수"], ["dur", "영상 길이"], ["likes", "좋아요"]].map(([k, t]) => [k, t]));
+// 여러 기준 정렬(리드 10/28): sorts[0]이 1순위(먼저 건 것), 뒤로 갈수록 앞 순위가 같은 영상끼리의 순서. 값이 없는 행은 방향과 상관없이 맨 아래
+function sortRows(rows, sorts) {
+  const none = v => v == null || Number.isNaN(v);
+  const keys = sorts.map((s, i) => {
+    const last = i === sorts.length - 1;
+    const f = (!last && GRADED[s.k]) ? (r => [GRADED[s.k](r)]) : (SORT_KEYS[s.k] || SORT_KEYS.expo);
+    return [f, s.dir === "asc" ? 1 : -1];
+  });
+  return rows.sort((a, b) => {
+    for (const [key, d] of keys) {
+      const x = key(a), y = key(b);
+      for (let i = 0; i < x.length; i++) {
+        if (none(x[i]) || none(y[i])) { if (none(x[i]) && none(y[i])) continue; return none(x[i]) ? 1 : -1; }
+        if (x[i] !== y[i]) return (x[i] - y[i]) * d;
+      }
+    }
+    return (b.contrib || 0) - (a.contrib || 0);
+  });
+}
+function toggleSort(k) {
+  const i = RS.sorts.findIndex(s => s.k === k);
+  if (i < 0) RS.sorts = [...RS.sorts, { k, dir: "desc" }];
+  else if (RS.sorts[i].dir === "desc") RS.sorts[i].dir = "asc";
+  else RS.sorts.splice(i, 1);
+}
+const sortState = k => { const i = RS.sorts.findIndex(s => s.k === k); return i < 0 ? null : { rank: i + 1, asc: RS.sorts[i].dir === "asc" }; };
+const sortTip = (t, s) => !s ? `${t} 정렬 추가(${RS.sorts.length + 1}순위, 내림차순)` : s.asc ? `${t} ${s.rank}순위 오름차순 — 한 번 더 누르면 해제` : `${t} ${s.rank}순위 내림차순 — 누르면 오름차순`;
+const sortTh = ([k, t, num]) => {
+  const s = sortState(k);
+  return `<th class="${num ? "num" : ""}" aria-sort="${s && s.rank === 1 ? (s.asc ? "ascending" : "descending") : "none"}"><button type="button" class="th-sort" data-sort="${k}" title="${esc(sortTip(t, s))}">${esc(t)}${s ? `<span class="rk">${s.rank}</span>` : ""}<span class="arr" aria-hidden="true">${s ? (s.asc ? "▲" : "▼") : "↕"}</span></button></th>`;
+};
+// 리스트·피드 공통 정렬 막대 — 피드엔 머리글이 없으니 여기서 건다
+const sortBar = () => `<div class="sortbar" role="group" aria-label="정렬"><span class="small">정렬</span>
+  ${Object.entries(SORT_NAME).map(([k, t]) => { const s = sortState(k);
+    return `<button type="button" class="seg" data-sort="${k}" aria-pressed="${!!s}" title="${esc(sortTip(t, s))}">${s ? `<span class="rk">${s.rank}</span>` : ""}${esc(t)}${s ? (s.asc ? " ▲" : " ▼") : ""}</button>`; }).join("")}
+  <button type="button" class="btn ghost" id="r-sort-reset" style="padding:3px 10px" ${RS.sorts.length ? "" : "disabled"}>정렬 전체 해제</button>
+  <span class="small">${RS.sorts.length ? RS.sorts.map(s => `${SORT_NAME[s.k]} ${s.dir === "asc" ? "↑" : "↓"}`).join(" → ") : "정렬 없음(기여도 높은 순)"}</span></div>`;
+const ymd = d => d ? `${d.slice(2, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : "";
+// 공유 페이지는 바깥 이미지를 막으므로 빌드 때 넣어 둔 썸네일(r.thumb)을 먼저 쓴다
+const ytThumb = r => r.thumb || `https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg`;
+/* ---------- 3-1. 뷰트랩식 영상 찾기·핫 비디오·채널 분석·채널 찾기·수집한 영상 (harness/vt.py · vt_data.py · radar_jobs.py, 리드 11/15) ---------- */
+const vtD = () => DATA.vt || { search: [], hot: [], channels: [], chfind: [], chinfo: {}, best: {}, tiers: { contrib: [], perf: [] }, share: 0.07, avg_share: 0.11, note: "", saved: { folders: ["Default"], rows: [] }, hidden: { videos: [], channels: [] }, cats: {} };
+const F0 = () => ({ views: ["", ""], subs: ["", ""], likes: ["", ""], period: "all", from: "", to: "", contrib: [], perf: [], expo: [], shorts: "all", cc: false });
+let FT = F0();
+try { const p = JSON.parse(localStorage.getItem("nw_radar_filter") || "null"); if (p && p.pin) { FT = Object.assign(F0(), p.f); RS.pin = true; } } catch (_) {}
+const TABS = [["find", "영상 찾기"], ["hot", "핫 비디오"], ["chan", "채널 분석"], ["chfind", "채널 찾기"], ["saved", "수집한 영상"]];
+const PERIODS = [["7", "1주일"], ["30", "1개월"], ["90", "3개월"], ["180", "6개월"], ["365", "12개월"], ["all", "전체"]];
+const GNAMES = ["Great", "Good", "Normal", "Bad", "Worst"];
+const curHot = () => { const h = vtD().hot; return h.find(x => x.date === RS.hotDate) || h[0]; };
+// 채널 분석 표는 행마다 같은 값(채널명·구독자…)을 빼고 실어 온다 → 처음 쓸 때 한 번 다시 붙인다
+const curChan = () => { const cs = vtD().channels, c = cs.find(x => x.channel.id === RS.chan) || cs[0];
+  if (c && !c._full) { c.rows = c.rows.map(r => Object.assign({}, c.common, r)); c._full = true; } return c; };
+const curSearch = () => vtD().search.find(s => s.q === RS.src);
+const HOT_CH = "__hot";
+const curFind = () => { const V = vtD();
+  if (RS.chq === HOT_CH) return { q: HOT_CH, hot: true, channels: Object.values(V.chinfo).filter(c => c.days && c.days <= 365 && c.subs >= 1000) };
+  return V.chfind.find(x => x.q === RS.chq) || V.chfind[0]; };
+const refFolder = it => it.folder || "Default";
+const yt = id => `https://www.youtube.com/watch?v=${esc(id)}`;
+const durTxt = s => !s ? "–" : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const isShort = r => r.duration > 0 && r.duration <= 60;
+const isMusic = r => r.cat === "10" || /\bM\/?V\b|official\s+(music\s+)?video|뮤직\s*비디오/i.test(r.title || "");
+const dayNum = d => d ? Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 864e5 : null;
+const savedFolders = () => [...new Set([...(vtD().saved.folders || []), ...rfItems().filter(it => it.video_id).map(refFolder)])];
+function savedRows() {
+  const by = Object.fromEntries(DATA.radar.map(r => [r.id, r]));
+  const box = rfItems().filter(it => it.video_id).map(it => Object.assign({ id: it.video_id, title: it.title || "", channel: it.channel || "", subs: null, views: it.views, upload_date: (it.uploaded || "").replace(/-/g, "") || null, duration: it.duration || 0, pool: "보관함 " + it.id, hist: [] }, by[it.video_id] || {}, { folder: refFolder(it), boxed: true }));
+  const have = new Set(box.map(r => r.id));
+  return [...vtD().saved.rows.filter(r => !have.has(r.id)), ...box].filter(r => !RS.folder || r.folder === RS.folder);
+}
+function vtBase() {
+  const H = vtD().hidden, shown = rows => RS.tab === "saved" || RS.showHidden ? rows : rows.filter(r => !H.videos.includes(r.id) && !H.channels.includes(r.channel_id));
+  if (RS.tab === "hot") return shown((curHot() || { rows: [] }).rows).filter(r => RS.music || !isMusic(r));
+  if (RS.tab === "chan") return shown((curChan() || { rows: [] }).rows);
+  if (RS.tab === "saved") return savedRows();
+  if (RS.src && curSearch()) return shown(curSearch().rows);
+  return shown(DATA.radar.filter(r => (RS.pool === "전체" || r.pool.startsWith(RS.pool)) && (!RS.ko || r.memo != null || KO.test(r.title)) && (RS.subs === "0" || r.subs <= +RS.subs)));
+}
+function passF(r, skip) {
+  const rng = (k, v) => skip === k || ((FT[k][0] === "" || (v != null && v >= +FT[k][0])) && (FT[k][1] === "" || (v != null && v <= +FT[k][1])));
+  if (!rng("views", r.views) || !rng("subs", r.subs) || !rng("likes", r.likes)) return false;
+  for (const k of ["contrib", "perf", "expo"]) if (skip !== k && FT[k].length && !FT[k].includes(r[k + "_g"])) return false;
+  if (FT.shorts === "only" && !isShort(r)) return false;
+  if (FT.shorts === "no" && isShort(r)) return false;
+  if (FT.cc && !r.cc) return false;
+  const d = dayNum(r.upload_date);
+  if (FT.period !== "all" && FT.period !== "date" && (d == null || Date.now() / 864e5 - d > +FT.period)) return false;
+  if (FT.period === "date") {
+    if (FT.from && (d == null || d < dayNum(FT.from.replace(/-/g, "")))) return false;
+    if (FT.to && (d == null || d > dayNum(FT.to.replace(/-/g, "")))) return false;
+  }
+  if (RS.q && !(r.title + " " + r.channel).toLowerCase().includes(RS.q.toLowerCase())) return false;
+  return true;
+}
+const filterCount = () => ["views", "subs", "likes"].filter(k => FT[k][0] !== "" || FT[k][1] !== "").length + ["contrib", "perf", "expo"].filter(k => FT[k].length).length + (FT.period !== "all" ? 1 : 0) + (FT.shorts !== "all" ? 1 : 0) + (FT.cc ? 1 : 0);
+function radarRows() { return sortRows(vtBase().filter(r => passF(r)), RS.sorts); }
+function saveRadar() {
+  try {
+    localStorage.setItem("nw_radar", JSON.stringify({ pool: RS.pool, subs: RS.subs, sorts: RS.sorts, ko: RS.ko, view: RS.view, num: RS.num, tab: RS.tab, guide: RS.guide, music: RS.music }));
+    if (RS.pin) localStorage.setItem("nw_radar_filter", JSON.stringify({ pin: true, f: FT })); else localStorage.removeItem("nw_radar_filter");
+  } catch (_) {}
+}
+/* 화면 버튼이 시키는 일: 맥 작업대면 바로 실행, 공유 작업대면 요청으로 쌓는다 */
+const VJ = { local: false, db: null, user: null, busy: "", msg: "", jobs: [] };
+const VT_PICK = new Set();
+async function vjReload() {
+  const d = await (await fetch("/vt.json")).json();
+  const th = Object.fromEntries(DATA.radar.filter(r => r.thumb).map(r => [r.id, r.thumb]));
+  d.radar.forEach(r => { if (th[r.id]) r.thumb = th[r.id]; });
+  DATA.radar = d.radar; DATA.vt = d.vt; DATA.radar_summary = d.radar_summary; VT_ALL = null;
+  render("radar");
+}
+async function vjRun(kind, args, label) {
+  if (VJ.busy) return false;
+  let ok = false;
+  if (VJ.local) {
+    VJ.busy = label; VJ.msg = ""; render("radar");
+    try {
+      const r = await fetch("/job", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, args }) });
+      const d = await r.json(); ok = !!d.ok; VJ.msg = (ok ? "✓ " : "✕ ") + (d.msg || "");
+      if (ok) { VJ.busy = "화면 새로 고침"; await vjReload(); }
+    } catch (_) { VJ.msg = "✕ 맥 작업대에 닿지 못했어요 — 서버가 켜져 있는지 확인"; }
+    VJ.busy = "";
+  } else if (VJ.db) {
+    try {
+      const by = VJ.user && VJ.user.id ? await VJ.user.id() : null;
+      await VJ.db.collection("radar_jobs").add({ kind, args, label, status: "요청", at: new Date().toISOString(), by });
+      VJ.msg = `요청함 — 다음 갱신 때 반영: ${label}`; ok = true;
+    } catch (_) { VJ.msg = "✕ 요청을 저장하지 못했어요. 로그인 상태를 확인해 주세요."; }
+  } else VJ.msg = "지금은 보기 전용입니다. 실제 수집은 수집기를 연결하면 켜집니다.";
+  render("radar");
+  return ok;
+}
+async function startRadarJobs() {
+  VJ.local = false; VJ.db = null;
+  VJ.msg = "지금은 보기 전용입니다. 실제 수집은 수집기(선택)를 연결하면 켜집니다.";
+}
+const vjBar = () => { const V = vtD(), pend = VJ.jobs.filter(j => (j.status || "요청") === "요청"), last = VJ.jobs.find(j => j.status === "완료" || j.status === "실패");
+  return `<div class="vt-bar" role="status" aria-live="polite">${VJ.busy ? `<span class="pill me">${esc(VJ.busy)} 중…</span>` : ""}${VJ.msg ? `<span class="small" style="color:var(--ink)">${esc(VJ.msg)}</span>` : ""}
+    ${pend.length ? `<span class="pill warn">요청함 ${pend.length}건 — 다음 갱신 때 반영</span><span class="small">${pend.slice(0, 3).map(j => esc(j.label || j.kind)).join(" · ")}</span>` : ""}
+    ${last && !VJ.msg ? `<span class="small">지난 요청: ${esc(last.label || last.kind)} → ${esc(last.answer || last.status)}</span>` : ""}
+    <span class="small" style="margin-left:auto">${VJ.local ? "이 맥에서 바로 실행" : VJ.db ? "공유 작업대 · 누르면 요청으로 쌓임" : "보기 전용"}${V.quota_cap ? ` · 오늘 유튜브 요청 남은 양 ${fmt(V.quota_left)} / ${fmt(V.quota_cap)}` : ""}</span></div>`; };
+const jobBtn = (job, label, cls) => `<button type="button" class="${cls || "btn ghost"}" data-job="${job}" ${VJ.busy ? "disabled" : ""}>${label}</button>`;
+const folderBox = () => `<input type="text" id="vt-folder" class="vt-in" list="vt-folders" placeholder="폴더(Default)" aria-label="폴더 이름" style="width:140px"><datalist id="vt-folders">${savedFolders().map(f => `<option value="${esc(f)}">`).join("")}</datalist>`;
+function vjAct(name) {
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  const say = m => { VJ.msg = m; render("radar"); };
+  const picks = [...VT_PICK], folder = val("vt-folder") || "Default", need = () => picks.length || (say("먼저 표에서 영상을 체크해 주세요."), 0);
+  const done = p => p.then(ok => { if (ok) { VT_PICK.clear(); render("radar"); } });
+  if (name === "search") { const q = val("vt-q") || RS.src; if (!q) return say("검색할 키워드를 적어 주세요."); RS.src = q; return vjRun("search", { q }, `'${q}' 검색`); }
+  if (name === "expo") { const ids = radarRows().slice(0, 200).map(r => r.id); return ids.length ? vjRun("remeasure", { ids }, `노출 확률 분석 ${ids.length}편`) : say("분석할 영상이 없어요."); }
+  if (name === "collect") return need() && done(vjRun("collect", { ids: picks, folder }, `영상 수집 ${picks.length}편`));
+  if (name === "move") return need() && (val("vt-folder") ? done(vjRun("move", { ids: picks, folder }, `폴더 이동 ${picks.length}편`)) : say("옮길 폴더 이름을 적어 주세요."));
+  if (name === "uncollect") return need() && done(vjRun("uncollect", { ids: picks }, `수집 취소 ${picks.length}편`));
+  if (name === "folder") return val("vt-folder") ? vjRun("folder_new", { name: val("vt-folder") }, `새 폴더 '${val("vt-folder")}'`) : say("새 폴더 이름을 적어 주세요.");
+  if (name === "hidev") return need() && done(vjRun("hide", { what: "video", ids: picks }, `영상 제거 ${picks.length}편`));
+  if (name === "hidec") { const ids = [...new Set(picks.map(i => (VT_SHOWN[i] || {}).channel_id).filter(Boolean))]; return need() && done(vjRun("hide", { what: "channel", ids }, `채널 제거 ${ids.length}곳`)); }
+  if (name === "unhide") { const H = vtD().hidden; return vjRun("hide", { what: "video", ids: H.videos, on: false }, "제거한 영상 되돌리기").then(() => H.channels.length && vjRun("hide", { what: "channel", ids: H.channels, on: false }, "제거한 채널 되돌리기")); }
+  if (name === "url") return val("vt-url") ? vjRun("collect_url", { url: val("vt-url"), folder }, "주소로 수집") : say("유튜브 영상 주소를 붙여 주세요.");
+  if (name === "chanadd") return val("vt-chan-q") ? vjRun("chan_add", { q: val("vt-chan-q") }, `채널 등록 '${val("vt-chan-q")}'`) : say("채널 이름이나 주소를 적어 주세요.");
+  if (name === "chanrefresh") { const c = curChan(); return c && vjRun("chan_refresh", { q: c.channel.id }, `최신화 ${c.channel.title}`); }
+  if (name === "chfind") { const q = val("vt-chq"); if (!q) return say("찾을 키워드를 적어 주세요."); RS.chq = q; return vjRun("chfind", { q }, `'${q}' 채널 찾기`); }
+  if (name === "growth") { const f = curFind(); return f && !f.hot ? vjRun("growth", { q: f.q }, `성장속도 분석 ${f.channels.length}곳`) : say("검색한 키워드를 고른 뒤 눌러 주세요."); }
+  if (name === "hot") return vjRun("hot", {}, "오늘 핫 비디오 받기");
+}
+// '123' 숫자 보기: 등급 글자 대신 숫자를 크게
+const gnum = (g, v, note) => RS.num && v != null ? `<span class="g ${g || "none"}" title="${esc(g || "")}${note ? " · " + esc(note) : ""}"><b class="gn">${fmt(v)}</b><i>${esc(g || "")}</i></span>` : gcell(g, v, note);
+const CELL = {
+  views: r => `<td class="num">${fmt(r.views)}</td>`, subs: r => `<td class="num">${short(r.subs)}</td>`,
+  contrib: r => `<td>${gnum(r.contrib_g, r.contrib, r.contrib == null ? "채널 평균 조회수 없음" : `${r.contrib_base} ${short(r.avg_views)}회의 11% 대비`)}</td>`,
+  perf: r => `<td>${gnum(r.perf_g, r.perf, r.perf == null ? "구독자 수 없음" : "조회수 ÷ (구독자 × 7%)")}</td>`,
+  expo: r => `<td>${gnum(r.expo_g, r.expo, r.expo_note)}</td>`,
+  chv: r => `<td class="num">${fmt(r.ch_videos)}</td>`, dur: r => `<td class="num">${durTxt(r.duration)}</td>`,
+  date: r => `<td class="num">${esc(ymd(r.upload_date))}</td>`,
+};
+const vtCols = () => RS.tab === "hot" ? [...SORT_COLS.slice(0, 5), ["dur", "길이", true], ...SORT_COLS.slice(5)] : RS.tab === "chan" ? SORT_COLS.filter(c => c[0] !== "subs" && c[0] !== "chv") : SORT_COLS;
+let VT_SHOWN = {};
+function vtTable(rows) {
+  const cols = vtCols(), list = rows.slice(0, RS.limit), cats = vtD().cats || {};
+  VT_SHOWN = Object.fromEntries(list.map(r => [r.id, r]));
+  if (!rows.length) return `<div class="empty">조건에 맞는 영상이 없어요. ${filterCount() || RS.q ? '<button type="button" class="btn ghost" data-act="freset">필터 전체 해제</button>' : ""}</div>`;
+  if (RS.view === "feed") return `<div class="rd-feed">${list.map(r => `<a class="rd-tile" href="${yt(r.id)}" target="_blank" rel="noopener" title="${esc(r.title)} — ${esc(r.channel)}">
+      <img loading="lazy" src="${ytThumb(r)}" alt="${esc(r.title)}">
+      <span class="ov"><b>${esc(r.title)}</b><span class="nums"><span><i>구독자</i>${short(r.subs)}</span><span><i>조회수</i>${short(r.views)}</span><span><i>게시일</i>${ymd(r.upload_date)}</span><span><i>기여도</i>${esc(r.contrib_g || "–")}</span><span><i>성과도</i>${esc(r.perf_g || "–")}</span><span><i>노출 확률</i>${esc(r.expo_g || "–")}</span></span></span></a>`).join("")}</div>`;
+  const all = list.every(r => VT_PICK.has(r.id));
+  return `<div class="tbl-wrap"><table><thead><tr><th><input type="checkbox" data-pickall ${all ? "checked" : ""} aria-label="보이는 영상 모두 고르기"></th><th>썸네일</th><th>제목</th>${cols.map(sortTh).join("")}</tr></thead><tbody>
+    ${list.map(r => `<tr>
+      <td><input type="checkbox" data-pick="${esc(r.id)}" ${VT_PICK.has(r.id) ? "checked" : ""} aria-label="${esc(r.title)} 고르기"></td>
+      <td><button type="button" class="vt-thumb" data-detail="${esc(r.id)}" title="영상 상세 열기"><img class="thumb" loading="lazy" src="${ytThumb(r)}" alt="${esc(r.title)} 상세 열기" onerror="this.style.visibility='hidden'">${r.rank ? `<span class="rk">${r.rank}</span>` : ""}</button></td>
+      <td style="min-width:240px"><a href="${yt(r.id)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="small">${esc(r.channel)} · ${esc(String(r.pool || "").replace("_", " "))}${r.folder ? ` · 폴더 ${esc(r.folder)}` : ""}${r.cat && cats[r.cat] ? ` · ${esc(cats[r.cat])}` : ""}${r.src ? ` · ${esc(r.src)}` : ""} · ${isShort(r) ? "쇼츠" : Math.round((r.duration || 0) / 60) + "분"}${r.ad ? ' · <span class="pill warn" title="좋아요가 조회수의 1% 미만">광고 의심</span>' : ""}</div>${r.memo ? `<div class="small">📌 ${esc(r.memo)}</div>` : ""}</td>
+      ${cols.map(([k]) => CELL[k](r)).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+}
+const pickBar = () => `<div class="vt-pick"><span class="small"><b>${VT_PICK.size}</b>편 고름</span>${folderBox()}
+  ${RS.tab === "saved" ? `${jobBtn("move", "폴더 이동")}${jobBtn("uncollect", "수집 취소")}${jobBtn("folder", "새 폴더")}` : `${jobBtn("collect", "영상 수집", "btn")}${jobBtn("hidev", "영상 제거")}${jobBtn("hidec", "채널 제거")}`}
+  ${(() => { const H = vtD().hidden, n = H.videos.length + H.channels.length; return n && RS.tab !== "saved" ? `<span class="small">제거한 것 ${n}개</span><button type="button" class="seg" data-act="showhidden" aria-pressed="${!!RS.showHidden}">같이 보기</button>${jobBtn("unhide", "모두 되돌리기")}` : ""; })()}</div>`;
+/* 필터 창 */
+function histBars(vals, k) {
+  const vs = vals.filter(v => v != null && v > 0);
+  if (!vs.length) return "";
+  const lo = Math.log10(Math.min(...vs)), hi = Math.log10(Math.max(...vs)) + 1e-6, n = 18, b = Array(n).fill(0);
+  vs.forEach(v => b[Math.min(n - 1, Math.floor((Math.log10(v) - lo) / (hi - lo) * n))]++);
+  const mx = Math.max(...b), edge = i => 10 ** (lo + (hi - lo) * i / n);
+  const on = i => (FT[k][0] === "" || edge(i + 1) >= +FT[k][0]) && (FT[k][1] === "" || edge(i) <= +FT[k][1]);
+  return `<div class="vt-hist">${b.map((c, i) => `<i class="${on(i) ? "on" : ""}" style="height:${Math.max(4, c / mx * 100)}%" title="${short(Math.round(edge(i)))}~${short(Math.round(edge(i + 1)))} · ${c}편"></i>`).join("")}</div>`;
+}
+const stat3 = vals => { const vs = vals.filter(v => v != null).sort((a, b) => a - b); if (!vs.length) return "값 없음";
+  const s = vs.reduce((a, b) => a + b, 0), m = vs.length % 2 ? vs[(vs.length - 1) / 2] : (vs[vs.length / 2 - 1] + vs[vs.length / 2]) / 2;
+  return `합계 ${big(s)} · 평균 ${big(Math.round(s / vs.length))} · 중앙값 ${big(Math.round(m))}`; };
+const big = n => n == null ? "–" : n >= 1e8 ? (n / 1e8).toFixed(1).replace(/\.0$/, "") + "억" : short(n);
+function filterHtml() {
+  const base = vtBase(), n = base.filter(r => passF(r)).length;
+  const range = (k, t) => `<div class="vt-f"><div class="vt-fh"><b>${t}</b><span class="small">${stat3(base.map(r => r[k]))}</span></div>${histBars(base.map(r => r[k]), k)}
+    <div class="vt-rng"><input type="number" min="0" inputmode="numeric" data-f="${k}" data-i="0" placeholder="최소" value="${esc(FT[k][0])}" aria-label="${t} 최소"><span>~</span><input type="number" min="0" inputmode="numeric" data-f="${k}" data-i="1" placeholder="최대" value="${esc(FT[k][1])}" aria-label="${t} 최대"></div></div>`;
+  const chips = (k, t) => { const pool = base.filter(r => passF(r, k));
+    return `<div class="vt-f"><div class="vt-fh"><b>${t}</b></div><div class="rf-row">${GNAMES.filter(g => k !== "expo" || g !== "Bad").map(g => `<button type="button" class="seg" data-fg="${k}" data-val="${g}" aria-pressed="${FT[k].includes(g)}">${g}<span class="n">${pool.filter(r => r[k + "_g"] === g).length}</span></button>`).join("")}</div></div>`; };
+  return `<div class="vt-dh"><h2>필터</h2><button type="button" class="btn ghost" data-close>닫기</button></div>
+  <div class="vt-db">${range("views", "조회수")}${range("subs", "구독자")}${range("likes", "좋아요")}
+    <div class="vt-f"><div class="vt-fh"><b>게시일</b></div><div class="rf-row">${PERIODS.map(([v, t]) => `<button type="button" class="seg" data-fp="${v}" aria-pressed="${FT.period === v}">${t}</button>`).join("")}</div>
+      <div class="vt-rng"><input type="date" data-fd="from" value="${esc(FT.from)}" aria-label="게시일 시작"><span>~</span><input type="date" data-fd="to" value="${esc(FT.to)}" aria-label="게시일 끝"></div></div>
+    ${chips("contrib", "기여도")}${chips("perf", "성과도")}${chips("expo", "노출 확률")}
+    <div class="vt-f"><div class="vt-fh"><b>쇼츠</b><span class="small">60초 이하 영상을 쇼츠로 봅니다</span></div><div class="rf-row">${[["all", "전체"], ["only", "쇼츠만 보기"], ["no", "쇼츠 제거"]].map(([v, t]) => `<button type="button" class="seg" data-fs="${v}" aria-pressed="${FT.shorts === v}">${t}</button>`).join("")}
+      <button type="button" class="seg" data-fcc aria-pressed="${!!FT.cc}" title="다시 써도 되는 영상(크리에이티브 커먼즈)만">CC만 보기<span class="n">${base.filter(r => r.cc).length}</span></button></div></div>
+    <div class="vt-f"><div class="vt-fh"><b>결과 내 검색</b><span class="small">제목 + 채널명</span></div><input type="search" data-fq value="${esc(RS.q)}" placeholder="제목·채널 찾기" aria-label="결과 내 검색"></div>
+  </div>
+  <div class="vt-df"><button type="button" class="btn ghost" data-freset>필터 전체 해제</button><label class="small"><input type="checkbox" data-fpin ${RS.pin ? "checked" : ""}> 필터 고정</label><button type="button" class="btn" data-close style="margin-left:auto">필터 결과 ${fmt(n)}개 확인</button></div>`;
+}
+/* 영상 상세 창 */
+const vtGrade = (kind, value, views, rate, subs) => { if (value == null) return null;
+  for (const [g, lo, floor, like, smax] of (vtD().tiers[kind] || [])) if (value >= lo && (views || 0) >= floor && !(like && rate != null && rate < like) && !(smax && subs != null && subs >= smax)) return g;
+  return "Worst"; };
+const overTxt = p => p == null ? "" : `<span class="small">${p >= 0 ? "평소보다 높음" : "평소보다 낮음"} (${fmt(Math.round(p * 10) / 10)}%)</span>`;
+function growthSvg(r) {
+  const up = dayNum(r.upload_date), pts = (r.hist || []).map(([a, v]) => [Date.parse(a) / 864e5, v]).filter(p => p[1] != null);
+  if (up == null || !pts.length) return `<div class="empty">측정값이 아직 없습니다.</div>`;
+  const all = [[up, 0], ...pts], x1 = Math.max(all[all.length - 1][0], up + 1), y1 = Math.max(...all.map(p => p[1]), 1), W = 560, H = 150, P = 8;
+  const X = x => (P + (x - up) / (x1 - up) * (W - 2 * P)).toFixed(1), Y = y => (H - P - y / y1 * (H - 2 * P)).toFixed(1);
+  const xy = p => `${X(p[0])},${Y(p[1])}`;
+  const last = pts[pts.length - 1];
+  return `<svg class="vt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="조회수 성장 그래프: 게시일 0회에서 최근 측정 ${fmt(last[1])}회까지">
+    <line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" class="ax"/><polyline class="est" points="${xy(all[0])} ${xy(all[1])}"/>
+    ${pts.length > 1 ? `<polyline class="real" points="${pts.map(xy).join(" ")}"/>` : ""}${pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5"><title>${fmt(p[1])}회</title></circle>`).join("")}</svg>
+  <div class="vt-axis small"><span>게시 ${esc(ymd(r.upload_date))} · 0회</span><span>${pts.length === 1 ? '<span class="pill warn">1회 측정</span> ' : `측정 ${pts.length}회 · `}최근 ${esc(String((r.hist[r.hist.length - 1] || [""])[0]).slice(5, 10))} · ${fmt(last[1])}회</span></div>
+  <p class="small" style="margin:6px 0 0">점은 우리가 실제로 잰 값, 점선은 게시일부터 첫 측정까지 곧게 이은 추정선입니다. ${pts.length === 1 ? "'노출 확률' 버튼으로 한 번 더 재면 최근 기울기(지금도 오르는지)가 실선으로 그려집니다." : "실선 기울기가 가파르면 지금도 오르는 주제입니다."}</p>`;
+}
+let VT_ALL = null;
+function vtAll() {
+  if (!VT_ALL) { const V = vtD(); VT_ALL = [...DATA.radar, ...V.search.flatMap(s => s.rows), ...V.hot.flatMap(h => h.rows), ...V.saved.rows]; }
+  return VT_ALL;
+}
+const popCard = (v, ci) => { const avg = ci && ci.avg_views, subs = ci && ci.subs, V = vtD(), c = avg ? v.views / (avg * (V.avg_share || 0.11)) : null, p = subs ? v.views / (subs * (V.share || 0.07)) : null;
+  return `<a class="vt-pop" href="${yt(v.id)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${esc(v.title)}</b>
+    <span class="small">조회 ${short(v.views)}${v.likes != null ? ` · 좋아요 ${short(v.likes)}` : ""}${v.comments != null ? ` · 댓글 ${short(v.comments)}` : ""} · ${esc(ymd(v.upload_date))}</span><span class="small">기여도 ${esc(v.contrib_g || vtGrade("contrib", c, v.views, null, subs) || "–")} · 성과도 ${esc(v.perf_g || vtGrade("perf", p, v.views, null, subs) || "–")}</span></a>`; };
+const st = (t, v, sub) => `<div class="stat"><span>${t}</span><b>${v}</b>${sub || ""}</div>`;
+const growTxt = c => c.growth_n ? `성장 중 ${fmt(c.growth)}편` : "–";
+const growSub = c => `<span class="small">${c.growth_n ? `두 번 잰 ${fmt(c.growth_n)}편 중 지금 오르는 영상` : "2회 측정부터"}${c.subs_growth != null ? ` · 구독 하루 ${fmt(c.subs_growth)}명` : ""}</span>`;
+const chanStats = ci => `${st("구독자", short(ci.subs))}${st("총 영상 수", fmt(ci.videos))}${st("채널 개설일", esc((ci.published || "").slice(0, 10) || "–"), ci.days ? `<span class="small">${fmt(ci.days)}일 경과</span>` : "")}${st("누적 조회수", big(ci.views))}${st("평균 조회수", short(ci.avg_views), '<span class="small">누적 조회수 ÷ 총 영상 수</span>')}${st("평균 좋아요", ci.avg_likes == null ? "–" : short(ci.avg_likes), ci.avg_likes == null ? '<span class="small">채널 분석에 추가하면 나옴</span>' : '<span class="small">받아 둔 영상 평균</span>')}
+  ${st("조회수대비 구독전환", ci.subs_conv == null ? "–" : ci.subs_conv + "%", '<span class="small">구독자 ÷ 누적 조회수</span>')}${st("일평균 구독전환", ci.daily_subs == null ? "–" : fmt(ci.daily_subs) + "명", '<span class="small">구독자 ÷ 개설 후 일수</span>')}${st("영상성과", ci.ch_perf == null ? "–" : fmt(ci.ch_perf), '<span class="small">평균 조회수 ÷ (구독자 × 7%) · 추정</span>')}${st("성장속도", growTxt(ci), growSub(ci))}`;
+function chanInfoHtml(cid, name) {
+  const V = vtD(), ci = V.chinfo[cid] || V.chfind.flatMap(f => f.channels).find(c => c.id === cid);
+  const link = cid ? `<a class="btn ghost" href="https://www.youtube.com/channel/${esc(cid)}" target="_blank" rel="noopener">유튜브에서 채널 보기</a>` : "";
+  if (!ci) return `<h3>채널 정보</h3><p class="small">${esc(name || "")} — 채널 숫자를 아직 받지 않았습니다. '노출 확률' 버튼으로 다시 재면 같이 받아 옵니다.</p>${link}`;
+  const reg = V.channels.find(c => c.channel.id === cid);
+  if (reg && !reg._full) { reg.rows = reg.rows.map(r => Object.assign({}, reg.common, r)); reg._full = true; }
+  const top = (rows, n) => rows.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, n).map(v => popCard(v, ci)).join("");
+  const seen = new Set(), known = vtAll().filter(r => r.channel_id === cid && !seen.has(r.id) && seen.add(r.id));
+  const lists = reg ? `<h3>최신 업로드 영상</h3><div class="vt-pops">${reg.rows.slice().sort((a, b) => (b.upload_date || "").localeCompare(a.upload_date || "")).slice(0, 5).map(v => popCard(v, ci)).join("")}</div>
+      <h3>인기 동영상 TOP 10</h3><div class="vt-pops">${top(reg.rows.filter(r => !isShort(r)), 10) || '<span class="small">없음</span>'}</div>
+      <h3>인기 Shorts TOP 10 <span class="small" style="font-weight:500">60초 이하</span></h3><div class="vt-pops">${top(reg.rows.filter(isShort), 10) || '<span class="small">없음</span>'}</div>`
+    : `<h3>인기 영상 <span class="small" style="font-weight:500">${ci.popular ? "최근 50편 중 조회수 높은 순" : "우리가 받아 둔 이 채널 영상 중"} · '채널 분석 추가'를 누르면 최신 업로드·TOP 10이 모두 나옵니다</span></h3>
+      ${(ci.popular || known).length ? `<div class="vt-pops">${top(ci.popular || known, 6)}</div>` : `<p class="small">이 채널 영상을 아직 받지 않았습니다.</p>`}`;
+  return `<h3>채널 정보 <span class="small" style="font-weight:500">${esc(ci.title || name || "")} ${esc(ci.handle || "")}${ci.country ? " · " + esc(ci.country) : ""}</span></h3>
+  <div class="vt-stats">${chanStats(ci)}</div>
+  ${ci.desc ? `<p class="vt-desc">${esc(ci.desc)}</p>` : ""}${(ci.tags || []).length ? `<div class="rf-row">${ci.tags.map(t => `<span class="small">#${esc(String(t).replace(/^"|"$/g, ""))}</span>`).join("")}</div>` : ""}
+  <div class="rf-row">${link}${reg ? '<span class="pill good">채널 분석에 등록됨</span>' : `<button type="button" class="btn" data-dj="chanadd" data-arg="${esc(cid)}" ${VJ.busy ? "disabled" : ""}>채널 분석 추가</button>`}<button type="button" class="btn ghost" data-dj="hidec" data-arg="${esc(cid)}">채널 제거</button></div>
+  ${lists}`;
+}
+function detailHtml(r) {
+  const ci = vtD().chinfo[r.channel_id], best = vtD().best[r.id], cats = vtD().cats || {};
+  const likeOver = ci && ci.avg_likes && r.likes != null ? (r.likes / ci.avg_likes - 1) * 100 : null;
+  return `<div class="vt-dh"><h2>영상 정보</h2><button type="button" class="btn ghost" data-close>닫기</button></div>
+  <div class="vt-db">
+    <div class="vt-top"><a href="${yt(r.id)}" target="_blank" rel="noopener" class="vt-big"><img src="${ytThumb(r)}" alt="${esc(r.title)} 썸네일"><span>${durTxt(r.duration)}</span></a>
+      <div><div class="rf-row">${(r.tags || []).map(t => `<span class="small">#${esc(String(t).replace(/^#+/, ""))}</span>`).join("")}</div>
+        <h3 style="margin:4px 0 6px;font-size:16px">${esc(r.title)}</h3>
+        <div class="small">${esc(r.channel)} · 게시일 ${esc(ymd(r.upload_date))} · 댓글 ${r.comments == null ? "–" : fmt(r.comments) + "개"}${r.cat && cats[r.cat] ? " · " + esc(cats[r.cat]) : ""}${isShort(r) ? " · 쇼츠" : ""}${r.live ? " · 라이브" : ""}${r.cc ? " · CC" : ""}</div>
+        <div class="rf-row" style="margin-top:10px"><a class="btn" href="${yt(r.id)}" target="_blank" rel="noopener">유튜브에서 영상 보기</a><button type="button" class="btn ghost" data-dj="collect" data-arg="${esc(r.id)}">영상 수집</button><button type="button" class="btn ghost" data-dj="hidev" data-arg="${esc(r.id)}">영상 제거</button></div></div></div>
+    <div class="vt-stats">${st("조회수", fmt(r.views), overTxt(r.over_avg))}${st("좋아요", r.likes == null ? "–" : fmt(r.likes), (r.like_rate != null ? `<span class="small">조회수의 ${(r.like_rate * 100).toFixed(1)}%${r.ad ? ' · <span class="pill warn">광고 의심</span>' : ""}</span>` : "") + overTxt(likeOver))}
+      ${st("기여도", `${esc(r.contrib_g || "미측정")}`, `<span class="small">${r.contrib == null ? "채널 평균 조회수 없음" : `${fmt(r.contrib)} · ${esc(r.contrib_base)} ${short(r.avg_views)}회의 11% 대비`}</span>`)}${st("성과도", `${esc(r.perf_g || "미측정")}`, `<span class="small">${r.perf == null ? "구독자 수 없음" : `${fmt(r.perf)} · 조회수 ÷ (구독자 × 7%)`}</span>`)}
+      ${st("노출 확률", esc(r.expo_g || "미측정"), `<span class="small">${r.expo == null ? "" : fmt(r.expo) + " · "}${esc(r.expo_note || "")}</span>`)}</div>
+    <p class="small" style="margin:0">${esc(vtD().note)}</p>
+    <h3>영상 상세 정보</h3>${r.desc ? `<p class="vt-desc">${esc(r.desc)}${r.desc.length >= 300 ? "… <a href=\"" + yt(r.id) + "\" target=\"_blank\" rel=\"noopener\">전문은 유튜브에서</a>" : ""}</p>` : `<p class="small">설명란은 유튜브에서 볼 수 있습니다.</p>`}
+    <h3>베스트 댓글</h3>${best && best.length ? `<ul class="vt-cm">${best.map(c => `<li>${esc(c.t)} <a class="small" href="${yt(r.id)}" target="_blank" rel="noopener">좋아요 ${fmt(c.l)}</a></li>`).join("")}</ul>` : `<div class="rf-row"><span class="small">아직 받아 둔 댓글이 없습니다.</span><button type="button" class="btn ghost" data-dj="best" data-arg="${esc(r.id)}" ${VJ.busy ? "disabled" : ""}>베스트 댓글 받기</button></div>`}
+    <h3>영상 조회수 성장 추정 <span class="small" style="font-weight:500">우리가 잰 값 + 추정선</span></h3>${growthSvg(r)}
+    ${chanInfoHtml(r.channel_id, r.channel)}
+  </div>`;
+}
+let DLG = { kind: "", row: null };
+function vtDlg() {
+  let d = document.getElementById("vt-dlg");
+  if (d) return d;
+  d = document.createElement("dialog"); d.id = "vt-dlg"; d.className = "vt-dlg"; document.body.appendChild(d);
+  const redraw = () => { const y = d.querySelector(".vt-db") ? d.querySelector(".vt-db").scrollTop : 0; d.innerHTML = filterHtml(); if (d.querySelector(".vt-db")) d.querySelector(".vt-db").scrollTop = y; };
+  d.addEventListener("click", async e => {
+    const t = e.target.closest("button, a") || e.target;
+    if (e.target === d || t.hasAttribute("data-close")) return d.close();
+    if (t.dataset.dj) {   // 상세 창의 버튼: 수집·채널 분석 추가·제거·베스트 댓글
+      const a = t.dataset.arg, row = DLG.row || {}, name = t.dataset.dj;
+      const job = { collect: ["collect", { ids: [a], folder: "Default" }, "영상 수집 1편"], chanadd: ["chan_add", { q: a }, "채널 분석 추가"], best: ["best", { ids: [a] }, "베스트 댓글 받기"],
+        hidev: ["hide", { what: "video", ids: [a] }, "영상 제거"], hidec: ["hide", { what: "channel", ids: [a] }, "채널 제거"] }[name];
+      d.close();
+      const ok = await vjRun(...job);
+      if (ok && VJ.local && (name === "best" || name === "chanadd") && DLG.kind === "detail") { const again = [...vtAll(), ...vtBase()].find(r => r.id === row.id); if (again) openDlg("detail", again); }
+      return;
+    }
+    if (DLG.kind !== "filter") return;
+    if (t.dataset.fg) { const a = FT[t.dataset.fg], v = t.dataset.val; FT[t.dataset.fg] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; }
+    else if (t.dataset.fp) { FT.period = t.dataset.fp; FT.from = FT.to = ""; }
+    else if (t.dataset.fs) FT.shorts = t.dataset.fs;
+    else if (t.hasAttribute("data-fcc")) FT.cc = !FT.cc;
+    else if (t.hasAttribute("data-freset")) { FT = F0(); RS.q = ""; }
+    else return;
+    redraw();
+  });
+  d.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.f) FT[t.dataset.f][+t.dataset.i] = t.value.trim();
+    else if (t.dataset.fd) { FT[t.dataset.fd] = t.value; FT.period = FT.from || FT.to ? "date" : "all"; }
+    else if (t.hasAttribute("data-fq")) RS.q = t.value.trim();
+    else if (t.hasAttribute("data-fpin")) { RS.pin = t.checked; return saveRadar(); }
+    else return;
+    redraw();
+  });
+  d.addEventListener("close", () => { if (DLG.kind === "filter") { saveRadar(); RS.limit = 60; render("radar"); } });
+  return d;
+}
+function openDlg(kind, arg) {
+  if (!arg && kind !== "filter") return;
+  DLG = { kind, row: arg };
+  const d = vtDlg();
+  d.innerHTML = kind === "filter" ? filterHtml() : kind === "chan" ? `<div class="vt-dh"><h2>채널 정보</h2><button type="button" class="btn ghost" data-close>닫기</button></div><div class="vt-db">${chanInfoHtml(arg.id, arg.title)}</div>` : detailHtml(arg);
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+}
+/* 주제 찾기 7단계 — 뷰트랩 공식 순서. 버튼을 누르면 그 필터·정렬이 걸린다 */
+const STEPS = [
+  ["영상 찾기", "기여도·성과도 Good·Great만 → 구독자 적은 순 → 썸네일을 눌러 조회수 성장 그래프가 지금도 오르는 주제만 고른다.", [["Good·Great만 + 구독자 적은 순", () => { RS.tab = "find"; FT = F0(); FT.contrib = ["Good", "Great"]; FT.perf = ["Good", "Great"]; RS.sorts = [{ k: "subs", dir: "asc" }]; }]]],
+  ["핫 비디오", "제목의 문맥 구조를 빌린다. 끌리는 것은 수집한다.", [["핫 비디오 열기", () => { RS.tab = "hot"; FT = F0(); RS.sorts = [{ k: "views", dir: "desc" }]; }]]],
+  ["노출 확률", "'노출 확률' 버튼으로 분석한 뒤 Normal·Good·Great만 남기고 높은 순으로 본다.", [["Normal 이상 + 노출 확률 높은 순", () => { FT.expo = ["Normal", "Good", "Great"]; RS.sorts = [{ k: "expo", dir: "desc" }]; }]]],
+  ["다시 오를 주제", "게시일이 오래됐는데 노출 확률이 좋은 주제 = 다시 오를 수 있는 주제. 구독자가 적으면 구독자 범위를 좁힌다.", [["오래된 순 + 노출 확률 Normal 이상", () => { FT.expo = ["Normal", "Good", "Great"]; RS.sorts = [{ k: "date", dir: "asc" }]; }], ["구독자 1만 이하로 좁히기", () => { FT.subs = ["", "10000"]; }]]],
+  ["채널 찾기", "개설일 최신순 + 성장속도 좋은 채널을 채널 분석에 추가한다.", [["채널 찾기 · 개설일 최신순", () => { RS.tab = "chfind"; RS.chsort = { k: "published", dir: "desc" }; }], ["핫 채널", () => { RS.tab = "chfind"; RS.chq = HOT_CH; RS.chsort = { k: "daily_subs", dir: "desc" }; }]]],
+  ["채널 분석", "기여도 높은 순(그 채널을 키운 첫 히트 주제) → 노출 확률 높은 순(지금 먹히는 제목·썸네일) → 그 키워드로 다시 영상 찾기.", [["채널 분석 · 기여도 높은 순", () => { RS.tab = "chan"; FT = F0(); RS.sorts = [{ k: "contrib", dir: "desc" }]; }], ["채널 분석 · 노출 확률 높은 순", () => { RS.tab = "chan"; FT = F0(); RS.sorts = [{ k: "expo", dir: "desc" }]; }]]],
+  ["새 제목", "핫 비디오 제목의 주요 키워드에 내 키워드를 조합해 새 제목을 만든다.", [["핫 비디오 제목 키워드 보기", () => { RS.tab = "hot"; FT = F0(); }]]],
+];
+const guide = () => `<details class="sheet" id="vt-guide" ${RS.guide ? "open" : ""}><summary><h2 style="margin:0;font-size:16px">주제 찾기 7단계</h2><span class="small">뷰트랩 공식 순서 · 단계의 버튼을 누르면 아래 표에 그 필터·정렬이 걸립니다</span></summary>
+  <ol class="vt-steps">${STEPS.map(([t, d, acts], i) => `<li><b>${i + 1}. ${t}</b><span>${d}</span><span class="rf-row">${acts.map(([lab], j) => `<button type="button" class="seg" data-step="${i}" data-j="${j}">${lab}</button>`).join("")}</span></li>`).join("")}</ol>
+  <p class="small" style="margin:8px 0 0">막히면 '채널 찾기'의 '핫 채널'에서 어떤 주제 채널이 빨리 크는지 봅니다.</p></details>`;
+const kwChips = kws => (kws || []).length ? `<div class="rf-row"><span class="small">추천 키워드</span>${kws.map(([w, n]) => `<button type="button" class="seg" data-kw="${esc(w)}" aria-pressed="${RS.q === w}" title="제목 ${n}편에 나옴 — 누르면 결과 내 검색">${esc(w)}<span class="n">${n}</span></button>`).join("")}</div>` : "";
+function tabHead() {
+  const V = vtD();
+  if (RS.tab === "find") { const s = curSearch();
+    return `<div class="rf-row"><input type="search" id="vt-q" class="vt-in" placeholder="키워드로 영상 찾기" value="${esc(s ? s.q : "")}" aria-label="검색할 키워드">${jobBtn("search", s ? "추가 검색" : "검색", "btn")}<span class="small">한 번에 50편 · 같은 키워드를 다시 누르면 더 받아 옵니다</span></div>
+    <div class="rf-row"><span class="small">검색 내역</span><button type="button" class="seg" data-src="" aria-pressed="${!s}">레이더 풀<span class="n">${DATA.radar.length}</span></button>${V.search.map(x => `<button type="button" class="seg" data-src="${esc(x.q)}" aria-pressed="${RS.src === x.q}" title="${esc(x.at.slice(0, 16).replace("T", " "))} 검색 ${x.runs}회">${esc(x.q)}<span class="n">${x.rows.length}</span></button>`).join("")}</div>
+    ${s ? kwChips(s.keywords) : ""}`; }
+  if (RS.tab === "hot") { const h = curHot(), music = h ? h.rows.filter(isMusic).length : 0;
+    return h ? `<div class="rf-row"><label class="small" for="r-hot">날짜</label><select id="r-hot">${V.hot.map(x => `<option value="${esc(x.date)}" ${x.date === h.date ? "selected" : ""}>${esc(x.date)} · ${x.rows.length}편</option>`).join("")}</select>${jobBtn("hot", "오늘 것 받기")}
+      <button type="button" class="seg" data-act="music" aria-pressed="${!!RS.music}">음악·뮤직비디오 보기<span class="n">${music}</span></button><span class="small">유튜브 인기 차트(전체 + 분야별) + 우리가 잰 노출 확률 높은 영상 · ${esc(h.at.slice(11, 16))} 받음</span></div>${kwChips(h.keywords)}`
+      : `<div class="empty"><b>아직 받은 날이 없어요.</b> ${jobBtn("hot", "오늘 것 받기", "btn")}</div>`; }
+  if (RS.tab === "chan") { const c = curChan();
+    const add = `<div class="rf-row"><input type="search" id="vt-chan-q" class="vt-in" placeholder="채널 이름·주소·@핸들" aria-label="등록할 채널">${jobBtn("chanadd", "채널 등록", "btn")}</div>`;
+    if (!c) return `${add}<div class="empty"><b>등록한 채널이 없어요.</b> 위 칸에 채널 이름이나 주소를 넣고 '채널 등록'을 누르세요.</div>`;
+    const ci = c.channel;
+    return `${add}<div class="rf-row"><span class="small">등록 채널</span>${V.channels.map(x => `<button type="button" class="seg" data-chan="${esc(x.channel.id)}" aria-pressed="${x.channel.id === ci.id}">${esc(x.channel.title)}<span class="n">${x.rows.length}</span></button>`).join("")}</div>
+    <div class="vt-stats">${chanStats(ci)}</div>
+    <div class="rf-row"><a class="btn ghost" href="https://www.youtube.com/channel/${esc(ci.id)}" target="_blank" rel="noopener">유튜브에서 채널 보기</a>${jobBtn("chanrefresh", "최신화")}<button type="button" class="seg" data-act="firsthit">기여도 높은 순(첫 히트 주제)</button><button type="button" class="vt-link" data-chopen="${esc(ci.id)}">채널 정보·TOP 10</button><span class="small">${esc(c.at.slice(0, 16).replace("T", " "))} 받음</span></div>`; }
+  if (RS.tab === "saved") { const all = (() => { const f = RS.folder; RS.folder = ""; const r = savedRows(); RS.folder = f; return r; })(), names = savedFolders().sort((a, b) => a === "Default" ? -1 : b === "Default" ? 1 : a.localeCompare(b, "ko"));
+    return `<div class="rf-row"><input type="search" id="vt-url" class="vt-in" placeholder="유튜브 영상 주소를 붙여 바로 수집" aria-label="수집할 영상 주소" style="min-width:260px">${jobBtn("url", "수집", "btn")}</div>
+    <div class="rf-row"><span class="small">폴더</span><button type="button" class="seg" data-folder="" aria-pressed="${!RS.folder}">전체 보기<span class="n">${all.length}</span></button>${names.map(n => `<button type="button" class="seg" data-folder="${esc(n)}" aria-pressed="${RS.folder === n}">${esc(n)}<span class="n">${all.filter(r => r.folder === n).length}</span></button>`).join("")}</div>
+    <p class="small" style="margin:0">'보관함'이라고 적힌 줄은 「아이디어·레퍼런스」에 저장한 영상입니다(폴더 이동·수집 취소는 그 화면의 번호로).</p>`; }
+  return "";
+}
+const CH_COLS = [["title", "채널명"], ["published", "채널 개설일", true], ["subs", "구독자", true], ["subs_conv", "조회수대비 구독전환", true], ["daily_subs", "일평균 구독전환", true], ["ch_perf", "영상성과", true], ["growth", "성장속도", true], ["views", "조회수", true], ["videos", "총 영상 수", true]];
+function chFindHtml() {
+  const V = vtD(), f = curFind();
+  const box = `<div class="rf-row"><input type="search" id="vt-chq" class="vt-in" placeholder="키워드로 채널 찾기" value="${esc(f && !f.hot ? f.q : "")}" aria-label="찾을 키워드">${jobBtn("chfind", "채널 찾기", "btn")}${jobBtn("growth", "성장속도")}<span class="small">한 번에 50곳 · '성장속도'는 채널마다 최근 영상 10편을 재고, 6시간 뒤 한 번 더 누르면 나옵니다</span></div>`;
+  if (!f) return `${box}<div class="empty"><b>아직 찾은 채널이 없어요.</b> 위 칸에 키워드를 넣고 '채널 찾기'를 누르세요.</div>`;
+  const s = RS.chsort || { k: "published", dir: "desc" }, d = s.dir === "asc" ? 1 : -1, q = (RS.q || "").toLowerCase(), H = V.hidden;
+  const rows = f.channels.filter(c => (!q || (c.title || "").toLowerCase().includes(q)) && (RS.showHidden || !H.channels.includes(c.id)) && (!+RS.chsubs || (c.subs || 0) <= +RS.chsubs) && (!+RS.chage || (c.days != null && c.days <= +RS.chage)) && (!+RS.chvid || (c.videos || 0) <= +RS.chvid))
+    .sort((a, b) => { const x = a[s.k], y = b[s.k]; if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * d; });
+  const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${String(cur || "0") === v ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  return `${box}<div class="rf-row"><span class="small">검색 내역</span>${V.chfind.map(x => `<button type="button" class="seg" data-chq="${esc(x.q)}" aria-pressed="${x.q === f.q}">${esc(x.q)}<span class="n">${x.channels.length}</span></button>`).join("")}<button type="button" class="seg" data-chq="${HOT_CH}" aria-pressed="${!!f.hot}" title="우리가 아는 채널 중 개설 1년 이내·구독 1천 이상">핫 채널</button></div>
+  <div class="controls" style="margin-top:10px"><label class="small" for="r-chsubs">구독자</label>${sel("r-chsubs", RS.chsubs, [["0", "전체"], ["1000", "1천 이하"], ["10000", "1만 이하"], ["100000", "10만 이하"]])}
+    <label class="small" for="r-chage">채널 개설일</label>${sel("r-chage", RS.chage, [["0", "전체"], ["180", "6개월 이내"], ["365", "1년 이내"], ["730", "2년 이내"]])}
+    <label class="small" for="r-chvid">총 영상 수</label>${sel("r-chvid", RS.chvid, [["0", "전체"], ["30", "30편 이하"], ["100", "100편 이하"]])}
+    <input type="search" id="r-q" placeholder="채널명 찾기" value="${esc(RS.q)}"></div>
+  <h2 style="margin:6px 0 8px;font-size:16px">${f.hot ? "핫 채널" : "채널"} ${rows.length}곳 <span class="small" style="font-weight:500">${f.hot ? "우리가 받아 둔 채널 중 개설 1년 이내 · 구독 1천 이상" : ""}</span></h2>
+  <div class="tbl-wrap"><table><thead><tr>${CH_COLS.map(([k, t, num]) => `<th class="${num ? "num" : ""}" aria-sort="${s.k === k ? (s.dir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="th-sort" data-chsort="${k}">${t}<span class="arr" aria-hidden="true">${s.k === k ? (s.dir === "asc" ? "▲" : "▼") : "↕"}</span></button></th>`).join("")}</tr></thead><tbody>
+  ${rows.map(c => `<tr><td style="min-width:200px"><button type="button" class="vt-link" data-chdetail="${esc(c.id)}">${esc(c.title)}</button><div class="small">${esc(c.handle || "")}</div></td>
+    <td class="num">${esc((c.published || "").slice(0, 10))}<div class="small">${c.days ? fmt(c.days) + "일" : ""}</div></td><td class="num">${short(c.subs)}</td><td class="num">${c.subs_conv == null ? "–" : c.subs_conv + "%"}</td><td class="num">${c.daily_subs == null ? "–" : fmt(c.daily_subs) + "명"}</td><td class="num">${c.ch_perf == null ? "–" : fmt(c.ch_perf)}</td>
+    <td class="num">${c.growth_n ? `${fmt(c.growth)}편<div class="small">${fmt(c.growth_n)}편 중</div>` : `<span class="small">2회 측정부터</span>`}</td><td class="num">${big(c.views)}</td><td class="num">${fmt(c.videos)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="small" style="margin:8px 0 0">조회수대비 구독전환 = 구독자 ÷ 누적 조회수 · 일평균 구독전환 = 구독자 ÷ 개설 후 일수 · 영상성과 = 평균 조회수 ÷ (구독자 × 7%)(추정) · 성장속도 = 최근 영상 중 지금 오르는(노출 확률 Normal 이상) 편수. 채널명을 누르면 채널 정보가 열립니다.</p>`;
+}
+function vRadar() {
+  const S = DATA.radar_summary, rows = RS.tab === "chfind" ? [] : radarRows(), V = vtD();
+  const pools = ["우리장르", "전체", ...Array.from(new Set(DATA.radar.map(r => r.pool)))];
+  const snaps = S.snapshots.map(s => `${s.at.slice(5, 16).replace("T", " ")} ${s.source} ${s.n}편`).join(" → ");
+  const th = k => S.grades[k].filter(x => x[0] > 0).map(x => `${x[1]} ≥${x[0]}`).join(" · ");
+  const tierTxt = k => (V.tiers[k] || []).slice().reverse().map(([g, lo, floor, like, smax, nos, age]) => `${g} ${fmt(lo)}+·조회 ${short(floor)}+${like ? `·좋아요 ${(like * 100).toFixed(1).replace(/\.0$/, "")}%+` : ""}${smax ? `·구독 ${short(smax)} 미만` : ""}${nos ? "·쇼츠 제외" : ""}${age ? `·게시 ${age}일 이내` : ""}`).join(" · ");
+  const picks = DATA.radar.filter(r => r.pool.startsWith("우리장르") && KO.test(r.title) && r.contrib_g && ["Great", "Good"].includes(r.contrib_g) && ["Great", "Good"].includes(r.expo_g)).slice(0, 5);
+  const poolMode = RS.tab === "find" && !curSearch(), fc = filterCount();
+  return `
+  ${guide()}
+  <div class="sheet"><h2>기여도 · 성과도 · 노출 확률 ${src(V.calibrated ? "우리 계산 · 뷰트랩 표에 맞춘 기준" : "우리 계산 · 뷰트랩 관찰값 기준")}</h2>
+    <p class="sub">뷰트랩과 같은 뜻·같은 숫자 단위로, 유튜브 공개 숫자를 우리가 계산했습니다(뷰트랩 값 아님). 공식이 다 보이니 숫자를 믿을지 직접 판단할 수 있습니다.</p>
+    <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stat"><span>기여도 = 조회수 ÷ (채널 평균 조회수 × 11%)</span><span class="small">그 채널을 키운 정도 · 채널 평균을 모르면 최근 15편 중앙값으로 대신</span><span class="small mono">4.55 · 9.1 · 18.2 = 평균의 0.5 · 1 · 2배</span></div>
+      <div class="stat"><span>성과도 = 조회수 ÷ (구독자 × 7%)</span><span class="small">알림·구독자 덕과 무관한 자체 성과</span><span class="small mono">예) 795,994 ÷ (37,300 × 7%) = 304.86</span></div>
+      <div class="stat"><span>노출 확률 = 최근 하루 조회수 ÷ 평생 하루 평균</span><span class="small">두 번 잰 차이로 계산(6시간 이상 간격)</span><span class="small mono">${th("expo")}</span></div>
+    </div>
+    <p class="small" style="margin:10px 0 0">등급(숫자와 조회수를 둘 다 넘어야 함, 나머지는 Worst) — 기여도: ${esc(tierTxt("contrib"))}</p>
+    <p class="small" style="margin:4px 0 0">성과도: ${esc(tierTxt("perf"))} · 좋아요가 조회수의 1% 미만이면 '광고 의심'.</p>
+    <p class="small" style="margin:4px 0 0">${esc(V.note)}. 뷰트랩은 등급 계산식을 공개하지 않아 추정입니다${V.calibrated ? "" : " — 뷰트랩 표를 붙여 주면 그 표에 맞춥니다"}.</p>
+    <p class="small" style="margin:4px 0 0">기획 카드 통과 기준이 쓰는 숫자(조회수 ÷ 구독자, 조회수 ÷ 채널 최근 15편 중앙값 · 기준값 ${S.baselines}곳)는 그대로 따로 계산합니다.</p>
+    <p class="small" style="margin:4px 0 0">측정: ${esc(snaps)} · 오늘 남은 요청 ${S.budget_left}회 · 다시 재기 <code>데이터 다시 받기</code>${S.off_topic && S.off_topic.n ? ` · <span title="${esc(S.off_topic.examples.map(([t, w]) => `${t} — ${w}`).join("\n"))}">주제 밖으로 뺀 영상 ${S.off_topic.n}편(노래·예능·일 이야기 없는 '퇴사' 영상, 오너 결정)</span>` : ""}</p>
+  </div>
+  ${picks.length ? `<div class="sheet"><h2>다음 편 주제 후보 <span class="pill good">우리 장르 · 기여도·노출 모두 Good 이상</span></h2><p class="sub">이 주제를 오너 실제 경험으로 풀 수 있는지 리드가 판단</p>
+    <ul class="list">${picks.map(r => `<li><a href="https://www.youtube.com/watch?v=${esc(r.id)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="small">${esc(r.channel)} · 구독 ${short(r.subs)} · 조회 ${short(r.views)}</span></li>`).join("")}</ul></div>` : ""}
+  <div class="sheet" id="vt-sheet">
+    <div class="vt-tabs" role="group" aria-label="레이더 메뉴">${TABS.map(([k, t]) => `<button type="button" class="seg" data-tab="${k}" aria-pressed="${RS.tab === k}">${t}</button>`).join("")}</div>
+    ${vjBar()}
+    ${RS.tab === "chfind" ? chFindHtml() : `<div class="vt-head">${tabHead()}</div>
+    <h2 style="margin:14px 0 8px;font-size:16px">영상 ${rows.length}편${fc || RS.q ? ` <span class="small" style="font-weight:500">전체 ${vtBase().length}편 중</span>` : ""}</h2>
+    <div class="controls">
+      ${poolMode ? `<label class="small" for="r-pool">갈래</label><select id="r-pool">${pools.map(p => `<option ${p === RS.pool ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
+      <label class="small" for="r-subs">구독자</label><select id="r-subs">${[["0", "전체"], ["10000", "1만 이하"], ["100000", "10만 이하"], ["500000", "50만 이하"]].map(([v, t]) => `<option value="${v}" ${v === RS.subs ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <label class="small"><input type="checkbox" id="r-ko" ${RS.ko ? "checked" : ""}> 한국어 제목만</label>` : ""}
+      <input type="search" id="r-q" placeholder="제목·채널 찾기" value="${esc(RS.q)}">
+      <button type="button" class="seg" id="r-filter" aria-pressed="${!!fc}" title="조회수·구독자·좋아요·게시일·등급·쇼츠로 거르기">필터${fc ? `<span class="n">${fc}</span>` : ""}</button>
+      ${fc || RS.q ? '<button type="button" class="btn ghost" data-act="freset" style="padding:3px 10px">필터 전체 해제</button>' : ""}
+      ${jobBtn("expo", "노출 확률", "seg")}
+      <button type="button" class="seg" id="r-num" aria-pressed="${!!RS.num}" title="기여도·성과도·노출 확률을 숫자로 보기">123</button>
+      <span class="rf-row" role="group" aria-label="보기" style="margin-left:auto"><span class="small">보기</span>${[["list", "리스트"], ["feed", "썸네일 피드"]].map(([v, t]) => `<button type="button" class="seg" data-rview="${v}" aria-pressed="${RS.view === v}">${t}</button>`).join("")}</span>
+    </div>
+    ${sortBar()}
+    ${pickBar()}
+    ${vtTable(rows)}
+    ${rows.length > RS.limit ? `<div style="margin-top:10px"><button class="btn ghost" type="button" id="r-more">${rows.length - RS.limit}편 더 보기</button></div>` : ""}
+    <p class="small" style="margin:10px 0 0">썸네일을 누르면 영상 상세(설명란·베스트 댓글·조회수 성장·채널 정보·인기 영상)가 열립니다. '노출 확률'은 지금 보이는 영상(200편까지)의 조회수를 다시 잽니다.</p>`}
+  </div>`;
+}
+function bindRadar() {
+  const re = () => { saveRadar(); render("radar"); };
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  on("r-pool", "change", e => { RS.pool = e.target.value; RS.limit = 60; re(); });
+  on("r-subs", "change", e => { RS.subs = e.target.value; RS.limit = 60; re(); });
+  on("r-sort-reset", "click", () => { RS.sorts = []; re(); });
+  // 머리글·정렬 막대: 새 기준은 앞 정렬을 둔 채 다음 순위로 추가 → 다시 누르면 오름차순 → 한 번 더 누르면 그 기준만 해제
+  document.querySelectorAll("#v-radar [data-sort]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.sort, sel = `#v-radar .${b.className.split(" ")[0]}[data-sort="${k}"]`;
+    toggleSort(k); re();
+    const again = document.querySelector(sel); if (again) again.focus();
+  }));
+  document.querySelectorAll("#v-radar [data-rview]").forEach(b => b.addEventListener("click", () => { RS.view = b.dataset.rview; re(); }));
+  on("r-ko", "change", e => { RS.ko = e.target.checked; RS.limit = 60; re(); });
+  on("r-q", "change", e => { RS.q = e.target.value.trim(); RS.limit = 60; re(); });
+  on("r-more", "click", () => { RS.limit += 60; re(); });
+  on("r-filter", "click", () => openDlg("filter"));
+  on("r-num", "click", () => { RS.num = !RS.num; re(); });
+  on("r-hot", "change", e => { RS.hotDate = e.target.value; RS.limit = 60; re(); });
+  ["chsubs", "chage", "chvid"].forEach(k => on("r-" + k, "change", e => { RS[k] = e.target.value; re(); }));
+  on("vt-guide", "toggle", e => { RS.guide = e.target.open; saveRadar(); });
+  [["vt-q", "search"], ["vt-chan-q", "chanadd"], ["vt-chq", "chfind"], ["vt-url", "url"]].forEach(([id, job]) => on(id, "keydown", e => { if (e.key === "Enter") { e.preventDefault(); vjAct(job); } }));
+  const el = document.getElementById("v-radar");
+  el.onchange = e => {
+    const t = e.target;
+    if (t.dataset.pick) { t.checked ? VT_PICK.add(t.dataset.pick) : VT_PICK.delete(t.dataset.pick); }
+    else if (t.hasAttribute("data-pickall")) Object.keys(VT_SHOWN).forEach(id => t.checked ? VT_PICK.add(id) : VT_PICK.delete(id));
+    else return;
+    const keep = (document.getElementById("vt-folder") || {}).value || "";
+    render("radar");
+    const f = document.getElementById("vt-folder"); if (f) f.value = keep;
+  };
+  el.onclick = e => {
+    const t = e.target.closest("[data-job], [data-tab], [data-src], [data-kw], [data-chan], [data-folder], [data-detail], [data-chdetail], [data-chopen], [data-chq], [data-chsort], [data-step], [data-act]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.job) return vjAct(d.job);
+    if (d.detail) return openDlg("detail", VT_SHOWN[d.detail]);
+    if (d.chdetail) return openDlg("chan", (curFind() || { channels: [] }).channels.find(c => c.id === d.chdetail));
+    if (d.chopen) return openDlg("chan", vtD().chinfo[d.chopen] || curChan().channel);
+    if (d.tab) { RS.tab = d.tab; RS.q = ""; VT_PICK.clear(); VJ.msg = ""; if (!RS.pin) FT = F0(); }
+    else if ("src" in d) { RS.src = d.src; RS.q = ""; }
+    else if (d.kw) RS.q = RS.q === d.kw ? "" : d.kw;
+    else if (d.chan) RS.chan = d.chan;
+    else if ("folder" in d) RS.folder = d.folder;
+    else if (d.chq) RS.chq = d.chq;
+    else if (d.chsort) { const s = RS.chsort || { k: "published", dir: "desc" }; RS.chsort = { k: d.chsort, dir: s.k === d.chsort && s.dir === "desc" ? "asc" : "desc" }; }
+    else if (d.step) { STEPS[+d.step][2][+d.j][1](); RS.q = ""; RS.guide = true; }
+    else if (d.act === "freset") { FT = F0(); RS.q = ""; }
+    else if (d.act === "firsthit") RS.sorts = [{ k: "contrib", dir: "desc" }];
+    else if (d.act === "music") RS.music = !RS.music;
+    else if (d.act === "showhidden") RS.showHidden = !RS.showHidden;
+    RS.limit = 60; re();
+    if (d.step) { const s = document.getElementById("vt-sheet"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" }); }
+  };
+}
+
+/* ---------- 4. 회차 파이프라인 ---------- */
+const GATE_AFTER = { plan: ["thumbnail", "intro"], structure: ["structure"], review: ["final"] };
+function vEpisodes() {
+  return DATA.episodes.episodes.map(ep => {
+    const idx = DATA.stages.findIndex(s => s.key === ep.stage);
+    const track = DATA.stages.map((s, i) => {
+      const gates = (GATE_AFTER[s.key] || []).map(g => `<div class="gk ${approved(ep, g) ? "ok" : "no"}" title="${esc(gateName(g))} ${approved(ep, g) ? "승인" : "대기"}"><span>${g === "thumbnail" ? "썸" : g === "intro" ? "15" : g === "structure" ? "구" : "최"}</span></div>`).join("");
+      return `<div class="st ${i < idx ? "done" : i === idx ? "now" : ""}"><b>${esc(s.name)}</b><span class="who">${s.who === "●" ? "● 사람" : "○ AI"}</span></div>${gates}`;
+    }).join("");
+    const gl = DATA.gates.map(g => { const x = ep.gates[g.key] || {}; return `<tr><td>${lamp(x.status === "approved")} ${esc(g.name)}${g.token ? " ◆" : ""}</td><td class="small">${esc(x.by || "")} ${esc((x.at || "").slice(0, 10))}</td><td class="why">${esc(x.evidence || x.note || "")}</td></tr>`; }).join("");
+    return `<div class="sheet"><h2>${esc(ep.id)} <span class="small" style="font-weight:500">${esc(ep.title)}</span> ${ep.token_open ? '<span class="pill good">토큰 게이트 열림</span>' : '<span class="pill bad">토큰 게이트 닫힘</span>'}</h2>
+      <p class="sub">◆ 관문: 썸=썸네일 · 15=인트로 첫 15초 · 구=구성안 · 최=오너 최종. ● 사람이 하는 단계는 자동화하지 않습니다(촬영·FCP 컷·업로드).</p>
+      <div class="track">${track}</div>
+      <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>관문</th><th>누가·언제</th><th>근거</th></tr></thead><tbody>${gl}</tbody></table></div>
+      ${(ep.decided || []).length ? `<p class="small">결정됨: ${ep.decided.map(d => esc(d.q.slice(0, 24) + "… → " + d.answer)).join(" · ")}</p>` : ""}
+      ${ep.latest ? `<p class="small" style="margin:8px 0 0">완성본 ${ep.versions}개 · 최신 <code>${esc(ep.latest)}</code></p>` : ""}
+    </div>`;
+  }).join("") + `<div class="sheet"><h2>새 회차 열기</h2><p class="sub">관문은 전부 '대기'로 시작합니다. 첫 작업은 제목 3안·썸네일 문구(오너 실제 말)입니다.</p>
+    <p class="small">새 회차는 <code>workbench/data.json</code> 의 <code>episodes.episodes</code> 에 한 항목 추가하면 이 화면에 바로 나타납니다.</p></div>`;
+}
+
+/* ---------- 5. 운영 점검 (원본 하네스 자리를 우리 워커·엔진 상태로) ---------- */
+function vHarness() {
+  const O = DATA.ops || {}, C = DATA.config || {};
+  const engines = (C.engines && C.engines.list) || [], jobs = O.jobs || {}, bridge = O.bridge || {};
+  const rows = engines.map(e => `<tr><td><b>${esc(e.label)}</b><div class="small mono">${esc(e.skills || "")}</div></td>
+    <td><span class="pill ${e.installed ? "good" : "bad"}">${e.installed ? "설치됨" : "미설치"}</span></td>
+    <td class="small">${esc(e.mode || "")}</td><td class="why">${esc(e.note || "")}</td></tr>`).join("");
+  const items = (O.agents || []).map(a => `<tr><td><b>${esc(a.name)}</b> <span class="small">${esc(a.role || "")}</span></td>
+    <td><span class="pill ${a.installed === false ? "bad" : "good"}">${esc(a.model)}</span></td><td class="small">${esc(a.machine)}</td><td class="small mono">${esc((a.skills || []).join(" · "))}</td></tr>`).join("");
+  return `
+  <div class="sheet"><h2>이 작업대의 상태 <span class="pill ${O.mode === "live" ? "good" : "warn"}">${esc(O.mode || "demo")}</span></h2>
+    <p class="sub">서버·워커·브리지·엔진이 지금 어떤 상태인지 봅니다. 값은 <code>/api/status</code> 에서 옵니다.</p>
+    <div class="grid4">
+      <div class="hook"><span class="ev">워커</span><b>${O.worker && O.worker.lastBeat ? "살아 있음" : "대기"}</b><span class="small">${O.worker && O.worker.lastBeat ? esc(O.worker.lastBeat.slice(5, 16).replace("T", " ")) + " 마지막 신호" : "python3 -m server worker 로 켜세요"}</span></div>
+      <div class="hook"><span class="ev">발주</span><b>${fmt(jobs.running || 0)} 실행 · ${fmt(jobs.queued || 0)} 대기</b><span class="small">최근 완료 ${fmt(jobs.done || 0)}건</span></div>
+      <div class="hook"><span class="ev">브리지</span><b>${esc(bridge.mode || "-")} · 열린 요청 ${fmt(bridge.open || 0)}</b><span class="small">${esc(bridge.repo || "저장소 미연결")}</span></div>
+      <div class="hook"><span class="ev">엔진</span><b>${engines.filter(e => e.installed).length}/${engines.length} 감지</b><span class="small">${esc((C.engines && C.engines.default) || "")} 기본</span></div>
+    </div></div>
+
+  <div class="sheet"><h2>AI 엔진</h2><p class="sub">워커가 이 정의로 실행합니다. 설치된 CLI 를 자동으로 감지합니다.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>엔진</th><th>상태</th><th>방식</th><th>메모</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="small">엔진 정의가 없습니다.</td></tr>'}</tbody></table></div></div>
+
+  <div class="sheet"><h2>에이전트 <span class="small" style="font-weight:500">Model × Machine × Skill</span></h2>
+    <p class="sub">역할마다 다른 엔진·머신·지식을 묶습니다. 발주는 AI 팀 탭에서 바로 보낼 수 있어요.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>에이전트</th><th>모델</th><th>머신</th><th>스킬·지식</th></tr></thead><tbody>${items || '<tr><td colspan="4" class="small">AI 팀 탭에서 추가하세요.</td></tr>'}</tbody></table></div></div>
+
+  <div class="sheet"><h2>최근 발주</h2>
+    ${(O.recent || []).length ? `<div class="tbl-wrap"><table><thead><tr><th>작업</th><th>엔진</th><th>상태</th><th class="num">걸린 시간</th></tr></thead><tbody>
+      ${O.recent.map(j => `<tr><td><b>${esc(j.title)}</b><div class="small">${esc(j.id)}</div></td><td class="small">${esc(j.engine)}</td><td><span class="pill ${j.state === "done" ? "good" : j.state === "failed" ? "bad" : "warn"}">${esc(j.state)}</span></td><td class="num small">${j.result && j.result.durationMs ? (j.result.durationMs / 1000).toFixed(1) + "s" : "–"}</td></tr>`).join("")}
+    </tbody></table></div>` : '<div class="empty"><b>아직 발주가 없습니다.</b> 오늘 탭이나 AI 팀에서 첫 작업을 보내 보세요.</div>'}
+  </div>
+
+  <div class="sheet"><h2>규칙 <span class="small" style="font-weight:500">${DATA.rules.length}개</span></h2>
+    <p class="sub">AI 가 지켜야 하는 경계입니다. 저장소의 <code>CLAUDE.md</code> · <code>AGENTS.md</code> 와 같은 내용을 여기서도 봅니다.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>규칙</th><th>왜</th><th>어디서</th><th class="num">막은 수</th></tr></thead><tbody>
+    ${DATA.rules.map(r => `<tr><td><code>${esc(r.id)}</code> ${esc(r.rule)}</td><td class="why">${esc(r.why)}</td><td class="small mono">${esc(r.where)}</td><td class="num">${(DATA.blocks_by_rule || {})[r.id] || 0}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- 6. 인수인계 ---------- */
+// 오늘 한 일 — 날짜별(최근 7일): 사람 결정 → 기획 카드 → 썸네일·시안 → 커밋 → 문지기 (harness/activity.py)
+function vDone() {
+  const days = DATA.activity || [];
+  if (!days.length) return `<div class="sheet"><h2>오늘 한 일</h2><p class="sub">최근 7일 기록이 없습니다.</p></div>`;
+  const cardPill = s => s === "탈락" ? "bad" : s === "최종" ? "good" : "mute";
+  const day = (d, i) => {
+    const sec = (title, rows) => rows.length ? `<h3 class="done-h">${title} <span class="pill mute">${rows.length}</span></h3><ul class="list">${rows.join("")}</ul>` : "";
+    const dec = d.decisions.map(x => `<li><b>${esc(x.at)}</b> ${esc(x.what)} ${esc(x.ep)} ${esc(x.gate)}${x.by ? ` · ${esc(x.by)}` : ""}${x.reason ? ` — ${esc(x.reason)}` : ""}</li>`);
+    const cards = d.cards.map(c => `<li><span class="pill ${cardPill(c.status)}">${esc(c.status)}</span> <b>${esc(c.ep)} ${esc(c.name)}</b> — ${esc(c.title)}${c.why ? `<br><span class="sub">${esc(c.why)}</span>` : ""}</li>`);
+    const th = d.thumbs.map(t => `<li>${esc(t.dir)} / ${esc(t.name)}</li>`);
+    const cm = d.commits.map(c => `<li><b>${esc(c.at.slice(11))}</b> <span class="pill ${c.auto ? "mute" : "good"}">${c.auto ? "자동 저장" : "손 커밋"}</span> <span class="pill mute">${esc(c.repo)}</span> ${esc(c.subject)} <span class="sub">(${c.files}개 파일 · ${esc(c.hash)})</span></li>`);
+    const total = d.decisions.length + d.cards.length + d.thumbs.length + d.commits.length;
+    const body = sec("사람 결정", dec) + sec("기획 카드", cards) + sec("썸네일·시안", th) + sec("커밋", cm);
+    return `<details class="sheet" ${i === 0 ? "open" : ""}><summary><h2 style="display:inline">${esc(d.day)}${i === 0 ? " (가장 최근)" : ""}</h2> <span class="pill mute">${total}건</span></summary>${body || '<p class="sub">기록 없음</p>'}</details>`;
+  };
+  return `<p class="sub">카드·썸네일은 파일이 바뀐 날짜, 커밋은 두 저장소(작업·하네스)의 git 기록 기준. 공유 대시보드는 세션이 다시 올릴 때 갱신됩니다.</p>` + days.map(day).join("");
+}
+function vHandover() {
+  return `
+  <div class="sheet"><h2>처음 5분</h2><p class="sub">다른 사람이 이 작업대를 이어받는 순서</p>
+    <ol class="steps">
+      <li><div><b>켜기</b> — 저장소를 받고 서버를 띄웁니다<code class="cmd">git clone https://github.com/<내계정>/my-ai-team && cd my-ai-team
+bash setup.sh
+./run.sh</code></div></li>
+      <li><div><b>연결</b> — 브라우저에서 http://127.0.0.1:8787 → 설정에서 저장소·브랜드·역할 이름</div></li>
+      <li><div><b>워커</b> — AI 발주를 실제로 실행하려면 한 창 더<code class="cmd">python3 -m server worker</code></div></li>
+      <li><div><b>브리지</b> — 요청은 <code>bridge/inbox/owner</code> · <code>bridge/inbox/lead</code> 에 마크다운으로 쌓입니다. 답은 확인 카드에서.</div></li>
+      <li><div><b>발주</b> — AI 팀 탭에서 엔진·머신·에이전트를 고르고 보냅니다.</div></li>
+    </ol></div>
+  <div class="grid2">
+    <div class="sheet"><h2>사람만 하는 일</h2><ul class="list">
+      <li>최종 승인·거절 (<code>## answer</code> 에 기록)</li><li>촬영·편집·업로드</li>
+      <li>숫자·인용 최종 확인</li><li>결제·계약·대외 발송</li></ul>
+      <p class="small">AI 는 정해진 범위 안에서만 움직입니다. 승인은 사람 몫으로 남겨 두세요.</p></div>
+    <div class="sheet"><h2>파일 지도</h2><ul class="list small">
+      <li><code>CLAUDE.md</code> · <code>AGENTS.md</code> · <code>GEMINI.md</code> — AI 별 작업 규칙</li>
+      <li><code>.antigravity/</code> — Antigravity 용 워크플로 가이드</li>
+      <li><code>bridge/</code> — 요청·답·보고 (<code>STATUS.md</code>)</li>
+      <li><code>config/</code> — 프리셋·엔진 정의 · 에이전트 팀</li>
+      <li><code>server/</code> — 보드·브리지·발주·워커</li>
+      <li><code>workbench/</code> — 이 화면 (<code>data.json</code> 샘플)</li></ul></div>
+  </div>
+  <div class="sheet"><h2>막혔을 때</h2><ul class="list">
+    <li><b>카드가 안 보여요</b> → 서버가 켜져 있는지, 저장소의 <code>bridge/inbox/</code> 에 파일이 있는지 확인</li>
+    <li><b>발주가 안 돌아요</b> → <code>python3 -m server worker</code> 가 도는지, 엔진 CLI 가 설치됐는지 확인</li>
+    <li><b>GitHub 에 못 써요</b> → <code>gh auth status</code> 또는 <code>GITHUB_TOKEN</code> 확인 (토큰은 서버에만)</li>
+    <li><b>데이터가 비어요</b> → <code>workbench/data.json</code> 샘플이 있는지, Pages 라면 <code>data.json</code> 배포 여부 확인</li>
+    <li><b>정적 배포(Pages)</b> → 보기는 되지만 답 저장은 서버에서만 됩니다</li></ul></div>`;
+}
+
+/* ---------- 기획 검수 ---------- */
+const VERDICT_PILL = { "통과": "good", "탈락": "bad", "판정 대기": "warn" };
+const mark = ok => ok === true ? '<span class="gate ok">✔</span>' : ok === false ? '<span class="gate no">✖</span>' : '<span class="gate" style="background:var(--warn-bg);color:var(--warn)">…</span>';
+function vPlans() {
+  const P = DATA.plans || { items: [], cards: [], rejected: [] };
+  const how = { auto: "기계", judge: "리뷰어", human: "사람", "auto+judge": "기계+리뷰어" };
+  // 회차 묶음 → 카드 제목 목록 → 누른 카드 하나만 항목 표(리드 10/28: 전부 한꺼번에 나열되면 못 읽음)
+  const card = c => {
+    const wait = c.rows.filter(r => r.ok == null).length, fail = c.rows.filter(r => r.ok === false).length;
+    return `<details class="plan-card" name="plan-${esc(c.ep)}"><summary>
+      <span class="pill ${VERDICT_PILL[c.verdict] || "mute"}">${esc(c.verdict)}</span>
+      <span class="plan-t"><b>${esc(c.title)}</b><span class="small">${esc(c.name)} · 썸네일 “${esc(c.thumb.join(" "))}”</span></span>
+      <span class="small nw">${fail ? `떨어짐 ${fail} · ` : ""}${wait ? `대기 ${wait} · ` : ""}${c.rows.length}항목</span></summary>
+      <div class="tbl-wrap"><table><thead><tr><th></th><th>항목</th><th>단계</th><th>판정</th><th>근거</th></tr></thead><tbody>
+      ${c.rows.map(r => `<tr><td>${mark(r.ok)}</td><td><code>${esc(r.id)}</code> ${esc(r.text)} ${r.required ? '<span class="pill bad" style="font-size:10.5px">필수</span>' : '<span class="pill mute" style="font-size:10.5px">선택</span>'}</td><td class="small nw">${esc(r.stage)}</td><td class="small nw">${esc(how[r.how] || r.how)}</td><td class="why">${esc(r.why)}</td></tr>`).join("")}
+      </tbody></table></div></details>`;
+  };
+  const eps = Array.from(new Set(P.cards.map(c => c.ep)));
+  const cards = eps.map(ep => {
+    const cs = P.cards.filter(c => c.ep === ep), n = v => cs.filter(c => c.verdict === v).length;
+    return `<details class="sheet plan-ep"><summary><h2 style="display:inline">${esc(ep)}</h2>
+      <span class="pill ${n("판정 대기") ? "warn" : "mute"}">판정 대기 ${n("판정 대기")}건</span>
+      <span class="pill good">통과 ${n("통과")}</span>${n("탈락") ? `<span class="pill bad">탈락 ${n("탈락")}</span>` : ""}
+      <span class="small">카드 ${cs.length}장</span></summary>
+      <div class="plan-list">${cs.map(card).join("")}</div></details>`;
+  }).join("");
+  return `
+  <div class="sheet"><h2>기획 검수 <span class="small" style="font-weight:500">사람 승인 대신 체크리스트</span></h2>
+    <p class="sub">주제·썸네일·제목·초반 3초·인트로를 채점합니다. <b style="color:var(--ink)">필수 항목이 하나라도 떨어지면 탈락</b> — 지우지 않고 <code>59_기획카드/탈락/</code>으로 옮겨 사유를 남깁니다. 판단 항목은 새 컨텍스트 리뷰어(ai-slop-reviewer)가 판정합니다.</p>
+    <p class="small">카드는 <code>workbench/data.json</code> 의 <code>plans.cards</code> 에서 옵니다. 필수 항목이 하나라도 떨어지면 탈락입니다.</p></div>
+  ${cards || '<div class="empty"><b>기획 카드가 없습니다.</b> <code>59_기획카드/&lt;회차&gt;/&lt;이름&gt;.json</code>으로 만들면 여기에 채점 결과가 뜹니다(형식: docs/plan_card_example.json).</div>'}
+  ${P.rejected.length ? `<details class="sheet plan-ep"><summary><h2 style="display:inline">탈락함</h2> <span class="pill mute">${P.rejected.length}개</span><span class="small">59_기획카드/탈락/</span></summary><ul class="list" style="margin-top:12px">${P.rejected.map(r => `<li><b>${esc(r.name)}</b> ${esc(r.title)}<div class="why">${r.reasons.map(esc).join("<br>")}</div></li>`).join("")}</ul></details>` : ""}
+  <div class="sheet"><h2>체크리스트 전체 <span class="small" style="font-weight:500">${P.items.length}개 · 필수 ${P.items.filter(i => i.required).length}</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>항목</th><th>단계</th><th>필수</th><th>판정</th><th>근거</th></tr></thead><tbody>
+    ${P.items.map(i => `<tr><td><code>${esc(i.id)}</code> ${esc(i.text)}</td><td class="small nw">${esc(i.stage)}</td><td>${i.required ? "필수" : "선택"}</td><td class="small nw">${esc(how[i.how] || i.how)}</td><td class="why">${esc(i.source)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- 아이디어·레퍼런스 (7x_아이디어_레퍼런스/items.json) ---------- */
+const RF_KINDS = ["레퍼런스", "아이디어"], RF_USES = ["제목", "썸네일", "인트로", "편집", "소재"];
+const RF = { kind: "", use: "", tag: "", q: "", folder: "" };
+const rfItems = () => (DATA.refs || {}).items || [];
+function rfMatch(it, skip) {
+  if (skip !== "kind" && RF.kind && it.kind !== RF.kind) return false;
+  if (skip !== "use" && RF.use && !(it.uses || []).includes(RF.use)) return false;
+  if (skip !== "tag" && RF.tag && !(it.tags || []).includes(RF.tag)) return false;
+  if (skip !== "folder" && RF.folder && (it.folder || "Default") !== RF.folder) return false;
+  if (RF.q && ![it.title, it.memo, it.channel, (it.tags || []).join(" ")].join(" ").toLowerCase().includes(RF.q.toLowerCase())) return false;
+  return true;
+}
+function rfSegs(key, values) {
+  const pool = rfItems().filter(it => rfMatch(it, key));
+  const n = v => v ? pool.filter(it => key === "kind" ? it.kind === v : (it.uses || []).includes(v)).length : pool.length;
+  return ["", ...values].map(v => `<button class="seg" type="button" data-rf="${key}" data-val="${esc(v)}" aria-pressed="${RF[key] === v}">${esc(v || "전체")}<span class="n">${n(v)}</span></button>`).join("");
+}
+function rfCard(it) {
+  const img = it.thumb_data || (DATA.refs.dir && it.thumb ? `../../../${DATA.refs.dir}/${it.thumb}` : "");
+  const shot = img ? `<a class="rf-shot" href="${esc(it.url || img)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(it.title)} 썸네일" loading="lazy"></a>`
+    : `<div class="rf-shot note"><span>${esc(it.title)}</span></div>`;
+  const dur = s => { const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+  const meta = [];
+  if (it.channel) meta.push(it.channel_url ? `<a href="${esc(it.channel_url)}" target="_blank" rel="noopener"><b>${esc(it.channel)}</b></a>` : `<b>${esc(it.channel)}</b>`);
+  if (it.source === "YouTube") meta.push(`조회수 ${it.views == null ? "확인 필요" : short(it.views) + "회"}${it.views_at ? ` (${esc(it.views_at.slice(5))} 기준)` : ""}`);
+  if (it.uploaded) meta.push(`올린 날 ${esc(it.uploaded)}`);
+  if (it.duration) meta.push(dur(it.duration));
+  meta.push(`저장 ${esc(it.saved)}`);
+  return `<article class="rf-card">${shot}<div class="rf-body">
+    <div class="rf-labels"><span class="kind${it.kind === "아이디어" ? " idea" : ""}">${esc(it.kind)}</span>${(it.uses || []).map(u => `<span>${esc(u)}</span>`).join("")}<span class="id">${esc(it.id)}</span></div>
+    <h3 class="rf-title" id="rf-t-${esc(it.id)}">${esc(it.title)}</h3>
+    <div class="rf-meta">${meta.join("<span>·</span>")}</div>
+    ${it.memo ? `<div class="rf-memo"><span class="hand">왜 저장했나</span>${esc(it.memo)}</div>` : ""}
+    ${it.reaction ? `<div class="rf-memo"><span class="hand">시청자 반응</span>${esc(it.reaction.replace(/^💬 시청자 반응/, "").replace(/^[:：]\s*/, ""))}</div>` : ""}
+    ${(it.tags || []).length ? `<div class="rf-row">${it.tags.map(t => `<button class="rf-tag" type="button" data-rftag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}
+    <div class="rf-acts">${it.url ? `<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">원본 열기</a>` : ""}<button class="btn ghost" type="button" data-copy="rf-t-${esc(it.id)}">복사</button></div>
+  </div></article>`;
+}
+function vRefs() {
+  const all = rfItems();
+  const tags = [...new Set(all.flatMap(it => it.tags || []))].sort((a, b) => a.localeCompare(b, "ko"));
+  const list = all.filter(it => rfMatch(it)).sort((a, b) => b.id.localeCompare(a.id));
+  return `
+  <div class="sheet"><h2>아이디어·레퍼런스 <span class="small" style="font-weight:500">${all.length}개 · 레퍼런스 ${all.filter(i => i.kind === "레퍼런스").length} · 아이디어 ${all.filter(i => i.kind === "아이디어").length}</span></h2>
+    <p class="sub">제목·썸네일·인트로·편집·소재에 쓸 남의 영상·이미지·링크와 우리 아이디어. 데이터는 <code>${esc(DATA.refs.dir || "71_아이디어_레퍼런스")}/items.json</code>, 넣으면 작업대도 다시 빌드됩니다.</p>
+    <div class="rf-filters">
+      <div class="rf-row"><span class="lab">종류</span>${rfSegs("kind", RF_KINDS)}</div>
+      <div class="rf-row"><span class="lab">용도</span>${rfSegs("use", RF_USES)}</div>
+      <div class="rf-row"><span class="lab">폴더</span>${["", ...new Set(all.map(it => it.folder || "Default"))].map(f => `<button class="seg" type="button" data-rf="folder" data-val="${esc(f)}" aria-pressed="${RF.folder === f}" title="${f ? "" : "폴더 이름"}">${esc(f || "전체")}<span class="n">${all.filter(it => rfMatch(it, "folder") && (!f || (it.folder || "Default") === f)).length}</span></button>`).join("")}</div>
+      <div class="rf-row"><span class="lab">태그</span>${tags.length ? tags.map(t => `<button class="rf-tag" type="button" data-rftag="${esc(t)}" aria-pressed="${RF.tag === t}">#${esc(t)}</button>`).join("") : '<span class="small">아직 없음</span>'}</div>
+      <div class="rf-row"><span class="lab">찾기</span><input class="rf-q" id="rf-q" type="search" placeholder="제목·메모·채널에서 찾기" value="${esc(RF.q)}"></div>
+    </div></div>
+  <div class="rf-grid">${list.length ? list.map(rfCard).join("") : `<div class="empty" style="grid-column:1/-1">${all.length ? "조건에 맞는 항목이 없어요." : "<b>아직 저장한 항목이 없어요.</b> 아래 명령으로 넣으세요."}</div>`}</div>
+  <div class="sheet"><h2>새 항목 넣는 법 <span class="small" style="font-weight:500">${esc(DATA.refs.dir || "71_아이디어_레퍼런스")} 폴더에서</span></h2>
+    <code class="cmd">workbench/data.json → refs.items 에 추가
+{ "id": "004", "kind": "아이디어", "uses": ["소재"], "title": "…", "memo": "왜 저장했나", "tags": ["태그"] }</code>
+    <p class="sub" style="margin:8px 0 0">유튜브 링크는 제목·채널·조회수·올린 날짜·썸네일(최고화질)을 자동으로 받습니다. 조회수는 저장한 날 기준.</p></div>`;
+}
+/* ---------- 시청자 반응 (harness/comments.py — 뜬 영상 댓글을 좋았다·아쉽다·다음에 해 줘로, 리드 10/30 B안) ---------- */
+const VC_KINDS = [["good", "좋았다"], ["fix", "아쉽다·고쳐 줘"], ["next", "다음에 해 줘"]];
+function vcReport(r) {
+  const col = ([k, lab]) => `<div class="vc-col"><h3>${lab}</h3>${(r[k] || []).map(g => `<div class="vc-item"><div class="vc-point">${esc(g.point)} <span class="small" style="font-weight:400">약 ${fmt(g.n)}개</span></div>${(g.quotes || []).map(q => `<div class="vc-q">“${esc(q.q)}” <a href="https://youtu.be/${esc(q.vid)}" target="_blank" rel="noopener">좋아요 ${fmt(q.likes)}</a></div>`).join("")}</div>`).join("") || '<div class="small">없음</div>'}</div>`;
+  return `<div class="sheet"><h2>${r.kind === "own" ? "우리 영상" : "주제"} · ${esc(r.title)} <span class="small" style="font-weight:500">댓글 ${fmt(r.comments)}개 · 영상 ${(r.videos || []).length}편 · ${esc((r.at || "").slice(0, 10))}</span></h2>
+    ${(r.apply || []).length ? `<div class="vc-apply"><b>우리 영상에 쓸 것</b><ol>${r.apply.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div>` : ""}
+    <div class="vc-cols">${VC_KINDS.map(col).join("")}</div></div>`;
+}
+function vVoice() {
+  const V = DATA.voice || { reports: [], pending: [] };
+  return `<div class="sheet"><h2>시청자 반응 — 뜬 영상의 댓글</h2>
+    <p class="sub">좋아요 많은 댓글을 '좋았다·아쉽다·다음에 해 줘'로 묶었습니다. 인용은 실제 댓글 원문과 맞춰 본 것만 남깁니다. 새 주제는 <code>workbench/data.json</code> 의 <code>voice</code> 에 추가, 레퍼런스 영상은 보관함 카드에 한 줄, 우리 영상은 올린 뒤 48시간·7일에 자동.</p>
+    ${(V.pending || []).length ? `<p class="sub">분류 기다리는 것: ${V.pending.map(esc).join(", ")}</p>` : ""}</div>
+  ${(V.reports || []).length ? V.reports.map(vcReport).join("") : '<div class="empty">아직 리포트가 없어요.</div>'}`;
+}
+function bindRefs() {
+  const el = document.getElementById("v-refs");
+  el.onclick = e => {
+    const s = e.target.closest("[data-rf]"); const t = e.target.closest("[data-rftag]");
+    if (s) RF[s.dataset.rf] = s.dataset.val;
+    else if (t) RF.tag = RF.tag === t.dataset.rftag ? "" : t.dataset.rftag;
+    else return;
+    render("refs");
+  };
+  const q = document.getElementById("rf-q");
+  q.oninput = () => { RF.q = q.value.trim(); render("refs"); const n = document.getElementById("rf-q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+
+/* ---------- 오너께 보낸 요청 (bridge, bridge — 오너가 푸시하면 작업대 데이터가 따라 갱신됨) ---------- */
+const brItems = () => ((DATA.bridge || {}).items || []);
+const brDone = it => it.status === "answered" || it.status === "done";
+const brMd = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "–";
+const brDays = (a, b) => a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null;
+const brToday = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+// 누르면 보낸 원문(bridge 파일 본문, 오너 answer 포함)이 펼쳐진다(리드 10/29)
+const brMsg = s => esc(s).replace(/\n{3,}/g, "\n\n").replace(/^## answer$/gm, "## 답").replace(/^## (.+)$/gm, '<b class="br-h">$1</b>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+function brTitle(it) {
+  const head = `<b>${esc(it.title)}</b> <span class="small">${esc(it.id)}${it.ep && it.ep !== "-" ? " · " + esc(it.ep) : ""}</span>`;
+  return it.body ? `<details class="br-it"><summary>${head}</summary><pre class="msg">${brMsg(it.body)}</pre></details>` : head;
+}
+function vBridge() {
+  const all = brItems(), today = brToday();
+  const mine = all.filter(it => it.box === "owner");
+  const wait = mine.filter(it => !brDone(it)).sort((a, b) => a.sent.localeCompare(b.sent) || a.id.localeCompare(b.id));
+  const done = mine.filter(brDone).sort((a, b) => (b.done || "").localeCompare(a.done || "") || b.id.localeCompare(a.id));
+  const took = done.map(it => brDays(it.sent, it.done)).filter(n => n != null);
+  const avg = took.length ? (took.reduce((a, b) => a + b, 0) / took.length).toFixed(1) : "–";
+  const theirs = all.filter(it => it.box === "lead").sort((a, b) => b.id.localeCompare(a.id));
+  const log = {};
+  mine.forEach(it => { (log[it.sent] = log[it.sent] || { sent: [], done: [] }).sent.push(it); if (it.done) (log[it.done] = log[it.done] || { sent: [], done: [] }).done.push(it); });
+  const days = Object.keys(log).filter(Boolean).sort().reverse();
+  const patched = (DATA.bridge || {}).patched;
+  return `
+  ${confirmCards()}
+  <div class="sheet"><h2>오너께 보낸 요청 <span class="pill warn">기다리는 중 ${wait.length}</span><span class="pill good">처리 완료 ${done.length}</span><span class="pill mute">평균 처리 ${avg}일</span></h2>
+    <p class="sub">리드가 bridge(<code>bridge/inbox/ceo/</code>)로 보낸 질문·부탁. 오너가 답하고 푸시하면 몇 분 안에 여기서 '처리 완료'로 바뀝니다. 처리 날짜는 답이 올라온 커밋 날짜, 결과 한 줄은 <code>bridge/STATUS.md</code>.${patched ? ` 마지막 자동 갱신 ${esc(patched.slice(5, 16).replace("T", " "))}` : ""}</p>
+    ${wait.length ? `<div class="tbl-wrap"><table><thead><tr><th>기다리는 중 (오래된 순)</th><th class="num">보낸 날</th><th class="num">기다린 날</th></tr></thead><tbody>
+      ${wait.map(it => { const d = brDays(it.sent, today); return `<tr><td>${brTitle(it)}${it.result ? `<div class="small">${esc(it.result)}</div>` : ""}</td><td class="num">${brMd(it.sent)}</td><td class="num"><span class="pill ${d >= 3 ? "bad" : d >= 1 ? "warn" : "mute"}">${d === 0 ? "오늘" : d + "일째"}</span></td></tr>`; }).join("")}
+    </tbody></table></div>` : `<div class="empty"><b>기다리는 요청이 없어요.</b> 보낸 건 모두 처리됐습니다.</div>`}
+  </div>
+  <div class="sheet"><h2>처리 완료 <span class="small" style="font-weight:500">최근 처리 순 · 어떻게 해결됐는지</span></h2>
+    ${done.length ? `<div class="tbl-wrap"><table><thead><tr><th>요청 · 결과 <span style="font-weight:400">(제목을 누르면 보낸 원문)</span></th><th class="num">보냄 → 처리</th><th class="num">걸린 날</th></tr></thead><tbody>
+      ${done.map(it => { const d = brDays(it.sent, it.done); return `<tr><td>${brTitle(it)}<div style="margin-top:2px">→ ${esc(it.result || "답 받음(결과 한 줄 없음)")}</div></td><td class="num">${brMd(it.sent)} → ${brMd(it.done)}</td><td class="num">${d == null ? "–" : d === 0 ? "당일" : d + "일"}</td></tr>`; }).join("")}
+    </tbody></table></div>` : `<div class="empty">아직 처리된 요청이 없어요.</div>`}
+  </div>
+  <div class="sheet"><h2>날짜별 기록 <span class="small" style="font-weight:500">언제 보냈고 언제 처리됐나</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>날짜</th><th>보냄</th><th>처리됨</th></tr></thead><tbody>
+      ${days.map(d => `<tr><td class="nw">${brMd(d)}</td><td>${log[d].sent.map(it => `<div>${esc(it.id)} <span class="small">${esc(it.title)}</span></div>`).join("") || '<span class="small">–</span>'}</td><td>${log[d].done.map(it => `<div>${esc(it.id)} <span class="small">${esc(it.result || it.title)}</span></div>`).join("") || '<span class="small">–</span>'}</td></tr>`).join("")}
+    </tbody></table></div>
+  </div>
+  ${theirs.length ? `<div class="sheet"><h2>오너가 리드에게 보낸 것 <span class="small" style="font-weight:500"><code>bridge/inbox/pd/</code> · ${theirs.filter(it => !brDone(it)).length}건 리드 처리 대기</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>요청</th><th>상태</th><th class="num">받은 날 → 처리</th></tr></thead><tbody>
+      ${theirs.map(it => { return `<tr><td>${brTitle(it)}${it.result ? `<div class="small">${esc(it.result)}</div>` : ""}</td><td><span class="pill ${brDone(it) ? "good" : "warn"}">${brDone(it) ? "리드 처리 완료" : "리드 처리 대기"}</span></td><td class="num">${brMd(it.sent)}${it.done ? " → " + brMd(it.done) : ""}</td></tr>`; }).join("")}
+    </tbody></table></div></div>` : ""}`;
+}
+
+/* ---------- 오너 확인 (bridge 요청을 여기서 바로 — 고르기·승인·할 일·확인, 답은 db decisions/<요청 id>) ----------
+   카드 모양은 harness/confirm.py spec(bridge ```confirm 칸). 보내면 Claude 예약 작업이 bridge answer로 옮긴다(리드 10/29). */
+const CF_KIND = { choice: "고르기", approve: "승인", task: "해 주실 일", ack: "확인", text: "답 한 줄" };
+const CF_VB = { approve: [["ok", "좋아요"], ["fix", "고쳐 주세요"]], task: [["done", "했어요"], ["cant", "어려워요"]], ack: [["ok", "확인했어요"]] };
+let CF = { db: null, user: null, docs: {}, draft: {}, edit: {}, state: "loading", msg: {} };
+const cfItems = () => brItems().filter(it => it.box === "owner" && it.confirm && !it.confirm.error);
+const cfOpen = () => cfItems().filter(it => !brDone(it)).sort((a, b) => (a.confirm.due || "9").localeCompare(b.confirm.due || "9") || a.sent.localeCompare(b.sent) || a.id.localeCompare(b.id));
+const cfWaiting = () => cfOpen().filter(it => !CF.docs[it.id]).length;
+const cfKinds = it => [...new Set(it.confirm.questions.map(q => CF_KIND[q.type]))].join("·");
+function cfDraft(id) {
+  if (!CF.draft[id]) { const d = CF.docs[id]; CF.draft[id] = d ? { answers: JSON.parse(JSON.stringify(d.answers || {})), note: d.note || "" } : { answers: {}, note: "" }; }
+  return CF.draft[id];
+}
+function cfDue(it) {
+  const c = it.confirm, today = brToday();
+  if (c.due) { const d = brDays(today, c.due); return `<span class="pill ${d < 0 ? "bad" : d <= 1 ? "warn" : "mute"}">마감 ${brMd(c.due)}${d < 0 ? " 지남" : d === 0 ? " 오늘" : d === 1 ? " 내일" : ""}</span>`; }
+  const w = brDays(it.sent, today);
+  return `<span class="pill mute">${w ? w + "일째" : "오늘 보냄"}</span>`;
+}
+function cfPickLabel(q, a) {
+  if (!a || (!a.pick && !a.text)) return "";
+  if (q.type === "choice") { const o = (q.options || []).find(o => o.key === a.pick); return (o ? `${o.key} · ${o.label}` : a.pick) + (a.text ? ` — ${a.text}` : ""); }
+  const v = (CF_VB[q.type] || []).find(([k]) => k === a.pick);
+  return [v ? v[1] : "", a.text].filter(Boolean).join(" — ");
+}
+function cfQuestion(it, q, i, n) {
+  const a = cfDraft(it.id).answers[q.id] || {}, on = k => (a.pick === k ? "true" : "false");
+  const base = `data-cf="${esc(it.id)}" data-q="${esc(q.id)}"`;
+  let body = "";
+  if (q.show) body += `<pre class="cf-show">${esc(q.show)}</pre>`;
+  if (q.gallery && q.gallery.length) body += `<div class="cf-gal">${q.gallery.map(g => `<figure>${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.label)}" loading="lazy">` : ""}<figcaption class="small">${esc(g.label)}</figcaption></figure>`).join("")}</div>`;
+  if (q.steps && q.steps.length) body += `<ol class="cf-steps">${q.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  if (q.type === "choice") body += `<div class="cf-opts" style="--n:${Math.min(q.options.length, 4)}" role="group" aria-label="${esc(q.ask)}">${q.options.map(o => `
+      <button type="button" class="cf-opt" ${base} data-k="${esc(o.key)}" aria-pressed="${on(o.key)}">
+        ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.key)}안 ${esc(o.label)}" loading="lazy">` : ""}
+        <span class="cf-ob"><span class="cf-ol"><span class="cf-key">${esc(o.key)}</span><span>${esc(o.label)}${o.rec ? ' <span class="pill good">리드 추천</span>' : ""}</span></span>
+        ${o.points && o.points.length ? `<ul>${o.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+        <span class="cf-pick">${a.pick === o.key ? "✓ 이걸로 골랐어요" : "이걸로"}</span></span>
+      </button>`).join("")}</div>`;
+  if (CF_VB[q.type]) body += `<div class="cf-verdict">${CF_VB[q.type].map(([k, t]) => `<button type="button" class="cf-vb ${k === "fix" || k === "cant" ? "fix" : ""}" ${base} data-k="${k}" aria-pressed="${on(k)}">${t}</button>`).join("")}</div>`;
+  const ph = q.type === "text" ? "여기에 답을 적어 주세요" : q.type === "choice" ? "이 항목에 덧붙일 말(선택) — 조건·예외" : "고칠 곳이나 덧붙일 말(선택)";
+  body += `<input class="cf-in" id="cf-t-${esc(it.id)}-${esc(q.id)}" ${base} maxlength="500" placeholder="${ph}" value="${esc(a.text || "")}">`;
+  return `<div class="cf-q"><div class="cf-ask">${n > 1 ? `<span class="cf-n">${i + 1}.</span>` : ""}${esc(q.ask || it.title)}</div>${body}</div>`;
+}
+function cfCard(it) {
+  const c = it.confirm, doc = CF.docs[it.id], editing = !doc || CF.edit[it.id], off = CF.state !== "on" || CF.canWrite === false;
+  const links = c.links && c.links.length ? `<div class="cf-links"><span class="small">자료</span>${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>` : "";
+  const head = `<div class="cf-head"><span class="pill ${doc ? "good" : "warn"}">${doc ? "보냄" : esc(cfKinds(it))}</span><h2>${esc(it.title)}</h2>${cfDue(it)}<span class="small">${esc(it.id)}${it.ep && it.ep !== "-" ? " · " + esc(it.ep) : ""}</span></div>
+    ${c.why ? `<p class="cf-why">왜 — ${esc(c.why)}</p>` : ""}`;
+  const original = it.body ? `<details class="br-it"><summary class="small">보낸 원문 전체 보기</summary><pre class="msg">${brMsg(it.body)}</pre></details>` : "";
+  if (!editing) {
+    const lines = c.questions.map((q, i) => { const l = cfPickLabel(q, (doc.answers || {})[q.id]); return `<div>${c.questions.length > 1 ? `<b>${i + 1}.</b> ` : ""}${esc(l || "—")}</div>`; }).join("");
+    return `<article class="sheet cf-card sent" id="cf-${esc(it.id)}">${head}
+      <div class="cf-got" style="margin-top:12px"><b>✓ 보냈어요 ${esc((doc.at || "").slice(5, 16).replace("T", " "))}</b>${lines}${doc.note ? `<div>메모: ${esc(doc.note)}</div>` : ""}
+      <span class="small">리드에게 전달돼요. 아직 리드가 반영하기 전이라 바꾸실 수 있어요.</span></div>
+      <div class="cf-send" style="margin-top:10px"><button class="btn ghost" type="button" data-cf-edit="${esc(it.id)}">고쳐서 다시 보내기</button>${links}</div>${original}</article>`;
+  }
+  const d = cfDraft(it.id), m = CF.msg[it.id];
+  return `<article class="sheet cf-card" id="cf-${esc(it.id)}">${head}
+    ${c.questions.map((q, i) => cfQuestion(it, q, i, c.questions.length)).join("")}
+    <div class="cf-foot">${links}
+      <textarea class="cf-note" id="cf-note-${esc(it.id)}" data-cf-note="${esc(it.id)}" rows="2" maxlength="1500" placeholder="더 하실 말씀(선택) — 예외, 조건, 궁금한 점">${esc(d.note)}</textarea>
+      <div class="cf-send"><button class="btn" type="button" id="cf-send-${esc(it.id)}" data-cf-send="${esc(it.id)}" ${off ? "disabled" : ""}>보내기</button>
+        ${doc ? `<button class="btn ghost" type="button" data-cf-cancel="${esc(it.id)}">그대로 두기</button>` : ""}
+        <span class="cf-msg ${m && m.err ? "err" : ""}" id="cf-msg-${esc(it.id)}">${esc(m ? m.text : "")}</span></div>
+    </div>${original}</article>`;
+}
+function vConfirm() {
+  const open = cfOpen(), wait = open.filter(it => !CF.docs[it.id]), sent = open.filter(it => CF.docs[it.id]);
+  const done = cfItems().filter(brDone).sort((a, b) => (b.done || "").localeCompare(a.done || "") || b.id.localeCompare(a.id)).slice(0, 12);
+  const off = CF.state === "off";
+  const note = off ? `<div class="empty"><b>서버에 연결되지 않았어요.</b> <code>python3 -m server serve</code> 로 작업대를 켜면 바로 보낼 수 있습니다.</div>`
+    : CF.state === "loading" ? '<p class="small">저장소에 연결하는 중…</p>'
+    : CF.canWrite === false ? `<div class="empty"><b>지금 계정은 보기만 할 수 있어요.</b> 고르신 것을 저장하려면 리드에게 작업대 공유 <b>기여자</b> 초대를 받아 주세요. 초대를 수락하면 이 화면에서 바로 보내집니다.</div>` : "";
+  const sum = `<div class="sheet"><div class="cf-sum"><div><div class="big">${wait.length}</div><div class="small">확인하실 것</div></div>
+      <div><div class="big" style="color:var(--good)">${sent.length}</div><div class="small">보냈어요 · 리드 반영 중</div></div>
+      <p class="sub" style="margin:0;flex:1 1 260px">고르거나 눌러 주신 것은 <b>보내기</b>를 누르는 순간 저장돼요. GitHub는 안 여셔도 됩니다. 덧붙일 말은 각 칸의 메모에 써 주세요.</p></div>
+      ${wait.length ? `<ul class="cf-todo">${wait.map(it => `<li><a href="#cf-${esc(it.id)}" data-cf-jump="${esc(it.id)}"><span class="pill warn">${esc(cfKinds(it))}</span><b>${esc(it.title)}</b>${cfDue(it)}</a></li>`).join("")}</ul>` : `<p class="sub" style="margin:12px 0 0"><b>지금 확인하실 것이 없어요.</b> 새 요청이 오면 여기에 먼저 보여요.</p>`}</div>`;
+  const doneList = done.length ? `<details class="sheet"><summary><h2 style="display:inline">끝난 것</h2> <span class="pill mute">${done.length}</span></summary>
+    <div class="tbl-wrap" style="margin-top:10px"><table class="cf-done"><tbody>${done.map(it => `<tr><td><b>${esc(it.title)}</b> <span class="small">${esc(it.id)}</span><div class="small">→ ${esc(it.result || "답 받음")}</div></td><td class="num small nw">${brMd(it.done)}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+  return note + sum + wait.map(cfCard).join("") + sent.map(cfCard).join("") + doneList;
+}
+function cfRedraw(id) {
+  const it = cfItems().find(x => x.id === id), el = document.getElementById("cf-" + id);
+  if (it && el) el.outerHTML = cfCard(it);
+}
+function cfCount() {
+  const cnt = document.querySelector('#nav a[data-v="confirm"] .cnt');
+  if (cnt) cnt.textContent = cfWaiting() || "";
+}
+document.addEventListener("click", e => {
+  const jump = e.target.closest("[data-cf-jump]");   // 주소(#)를 바꾸면 탭이 바뀌므로 그 자리로만 내려간다
+  if (jump) { e.preventDefault(); const el = document.getElementById("cf-" + jump.dataset.cfJump); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+  const pick = e.target.closest("[data-cf][data-k]");
+  if (pick) {
+    const { cf: id, q, k } = pick.dataset, d = cfDraft(id), a = d.answers[q] = d.answers[q] || {};
+    a.pick = a.pick === k && pick.classList.contains("cf-vb") ? null : k;
+    pick.parentElement.querySelectorAll("[data-k]").forEach(b => {
+      b.setAttribute("aria-pressed", b.dataset.k === a.pick ? "true" : "false");
+      const t = b.querySelector(".cf-pick"); if (t) t.textContent = b.dataset.k === a.pick ? "✓ 이걸로 골랐어요" : "이걸로";
+    });
+    return;
+  }
+  const ed = e.target.closest("[data-cf-edit]");
+  if (ed) { CF.edit[ed.dataset.cfEdit] = true; delete CF.draft[ed.dataset.cfEdit]; cfRedraw(ed.dataset.cfEdit); return; }
+  const ca = e.target.closest("[data-cf-cancel]");
+  if (ca) { delete CF.edit[ca.dataset.cfCancel]; delete CF.draft[ca.dataset.cfCancel]; cfRedraw(ca.dataset.cfCancel); return; }
+  const send = e.target.closest("[data-cf-send]");
+  if (send) cfSend(send.dataset.cfSend, send);
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.matches(".cf-in[data-cf]")) { const d = cfDraft(t.dataset.cf); (d.answers[t.dataset.q] = d.answers[t.dataset.q] || {}).text = t.value; }
+  else if (t.matches("[data-cf-note]")) cfDraft(t.dataset.cfNote).note = t.value;
+});
+async function cfSend(id, btn) {
+  const it = cfItems().find(x => x.id === id), d = cfDraft(id), say = (text, err) => { CF.msg[id] = { text, err }; const m = document.getElementById("cf-msg-" + id); if (m) { m.textContent = text; m.className = "cf-msg" + (err ? " err" : ""); } };
+  if (!it) { say("요청을 찾지 못했어요. 새로고침해 주세요.", true); return; }
+  const miss = it.confirm.questions.filter(q => { const a = d.answers[q.id] || {}; return q.type === "text" ? !(a.text || "").trim() : !a.pick; });
+  if (miss.length) { say(`${miss.map(q => (it.confirm.questions.indexOf(q) + 1) + "번").join("·")}을 아직 안 고르셨어요.`, true); return; }
+  const needWhy = it.confirm.questions.filter(q => { const a = d.answers[q.id] || {}; return (a.pick === "fix" || a.pick === "cant") && !(a.text || "").trim() && !d.note.trim(); });
+  if (needWhy.length) { say("'고쳐 주세요·어려워요'는 어디를 어떻게인지 한 줄 적어 주세요.", true); return; }
+  btn.disabled = true; say("보내는 중…");
+  const answers = {};
+  it.confirm.questions.forEach(q => { const a = d.answers[q.id] || {}; answers[q.id] = { pick: a.pick || null, text: (a.text || "").trim() }; });
+  const flat = it.confirm.questions.map(q => {
+    const a = d.answers[q.id] || {}, text = (a.text || "").trim();
+    let label = "";
+    if (q.type === "choice") { const o = (q.options || []).find(o => o.key === a.pick); label = o ? `${o.key} · ${o.label}` : (a.pick || ""); }
+    else { const v = (CF_VB[q.type] || []).find(([k]) => k === a.pick); label = v ? v[1] : (a.pick || ""); }
+    return { qid: q.id, ask: q.ask || it.title, value: [label, text].filter(Boolean).join(" — ") };
+  }).filter(x => x.value);
+  try {
+    const r = await fetch("/api/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, answers: flat, note: d.note.trim(), by: "owner" }) });
+    const doc = await r.json().catch(() => ({}));
+    if (!r.ok || doc.ok === false) throw new Error(doc.error || ("보내지 못했어요 (" + r.status + ")"));
+    CF.docs[id] = { id, answers, note: d.note.trim(), at: new Date().toISOString(), by: "owner" };
+    delete CF.edit[id]; delete CF.draft[id]; CF.msg[id] = null;
+    const item = ((DATA.bridge || {}).items || []).find(x => x.id === id);
+    if (item) { item.status = it.kind === "task" ? "done" : "answered"; item.done = new Date().toISOString().slice(0, 10); item.result = flat.map(a => a.value).join(" / ").slice(0, 160); }
+    if (doc.mode === "static") say("파일에 저장할 수 없는 환경이에요 — 아래 '보낸 원문'을 참고해 주세요.", true);
+  } catch (err) {
+    btn.disabled = false;
+    say(String(err.message || "보내지 못했어요. 잠시 뒤 다시 눌러 주세요."), true);
+    return;
+  }
+  render("confirm"); cfCount();
+}
+async function startConfirm() {
+  CF.state = "on"; CF.canWrite = true; CF.docs = CF.docs || {};
+  render("confirm"); cfCount();
+}
+
+/* ---------- 수정 요청 (공유 페이지 저장소 db: requests) ---------- */
+const REQ_SCREENS = ["오늘", "오늘 한 일", "성과·ROI", "주제 레이더", "회차 파이프라인", "기획 검수", "아이디어·레퍼런스", "운영 점검", "인수인계", "썸네일·기획", "기타"];
+const REQ_STATUS = { "접수": "warn", "처리 중": "warn", "완료": "good", "보류": "mute" };
+let REQ = { db: null, user: null, rows: [], state: "loading", msg: "" };
+function vRequests() {
+  const off = REQ.state === "off";
+  const form = `
+    <form id="req-form" class="sheet" style="display:flex;flex-direction:column;gap:10px">
+      <h2>수정 요청 남기기</h2>
+      <p class="sub" style="margin:0">고칠 점·더 보고 싶은 것을 한 줄씩 남겨 주세요. 리드와 Claude가 확인하고 처리 결과를 아래에 적습니다.</p>
+      <div class="controls" style="margin:0">
+        <label class="small" for="req-screen">어느 화면</label><select id="req-screen">${REQ_SCREENS.map(s => `<option>${s}</option>`).join("")}</select>
+        <label class="small" for="req-urgency">급한 정도</label><select id="req-urgency"><option>이번 주</option><option>오늘</option><option>나중에</option></select>
+      </div>
+      <textarea id="req-text" rows="3" maxlength="1000" placeholder="예: 성과·ROI에 회차별 업로드 날짜도 보여 주세요" style="width:100%;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:8px;font:inherit;color:inherit" ${off ? "disabled" : ""}></textarea>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit" id="req-submit" ${off ? "disabled" : ""}>요청 남기기</button><span class="small" id="req-msg">${esc(REQ.msg)}</span></div>
+    </form>`;
+  const note = off ? `<div class="empty"><b>서버에 연결되지 않았어요.</b> <code>python3 -m server serve</code> 로 작업대를 켜면 요청을 브리지에 남길 수 있어요.</div>` : "";
+  const list = REQ.rows.length ? `<div class="sheet"><h2>남긴 요청 <span class="small" style="font-weight:500">${REQ.rows.length}건</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>상태</th><th>화면</th><th>요청</th><th>처리 결과</th><th class="num">남긴 때</th></tr></thead><tbody>
+    ${REQ.rows.map(r => `<tr><td><span class="pill ${REQ_STATUS[r.status] || "mute"}">${esc(r.status || "접수")}</span></td><td class="small nw">${esc(r.screen)}<br>${esc(r.urgency)}</td><td>${esc(r.text)}</td><td class="why">${esc(r.answer || "")}</td><td class="num small">${esc((r.at || "").slice(5, 16).replace("T", " "))}</td></tr>`).join("")}
+    </tbody></table></div></div>` : (REQ.state === "loading" ? '<p class="small">요청 목록을 불러오는 중…</p>' : (off ? "" : '<div class="empty">아직 남긴 요청이 없습니다.</div>'));
+  return note + form + list;
+}
+function bindRequests() {
+  const f = document.getElementById("req-form");
+  if (!f) return;
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = document.getElementById("req-text").value.trim();
+    if (!text) return;
+    const btn = document.getElementById("req-submit"); btn.disabled = true;
+    try {
+      const screen = document.getElementById("req-screen").value, urgency = document.getElementById("req-urgency").value;
+      const r = await fetch("/api/requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: `[수정] ${screen} — ${text.slice(0, 60)}`, question: text, kind: "info", from: "owner", to: "lead" }) });
+      const doc = await r.json().catch(() => ({}));
+      if (!r.ok || doc.ok === false) throw new Error(doc.error || "저장하지 못했어요.");
+      REQ.msg = `브리지에 남겼어요 (${doc.id}). ${urgency} 처리 대상입니다.`;
+      document.getElementById("req-text").value = "";
+    } catch (err) {
+      REQ.msg = String(err.message || "저장하지 못했어요. 서버가 켜져 있는지 확인해 주세요.");
+    }
+    btn.disabled = false;
+    const m = document.getElementById("req-msg"); if (m) m.textContent = REQ.msg;
+  });
+}
+function startRequests() {
+  REQ.state = "on"; REQ.rows = REQ.rows || [];
+  render("requests");
+}
+
+/* ---------- my-ai-team: 런칭 · AI 팀 · 첫 연결 위자드 ----------
+   원본 작업대의 .sheet/.pill/.btn/.grid2 스타일만 써서 같은 화면 언어를 유지한다. */
+function wbView() {
+  const a = document.querySelector('#nav a[aria-current="page"]');
+  return a ? a.dataset.v : ((location.hash || "#today").slice(1));
+}
+async function wbReload(view) {
+  try {
+    const r = await fetch("/api/data", { cache: "no-store" });
+    if (!r.ok) return false;
+    const d = await r.json();
+    if (!d || !d.episodes) return false;
+    DATA = d;
+    const v = view || wbView();
+    show(v); render(v); cfCount();
+    return true;
+  } catch (_) { return false; }
+}
+async function wbPost(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const doc = await r.json().catch(() => ({}));
+  if (!r.ok || doc.ok === false) throw new Error(doc.error || ("HTTP " + r.status));
+  return doc;
+}
+function wbToast(text, bad) {
+  let t = document.getElementById("wb-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "wb-toast";
+    t.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:95;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.18)";
+    document.body.appendChild(t);
+  }
+  t.style.background = bad ? "var(--bad, #C2410C)" : "var(--ink)";
+  t.style.color = bad ? "#fff" : "var(--sheet)";
+  t.textContent = text;
+  t.style.display = "block";
+  clearTimeout(wbToast._t);
+  wbToast._t = setTimeout(() => { t.style.display = "none"; }, bad ? 4200 : 2400);
+}
+function wbDays(day) {
+  if (!day) return null;
+  const t = Date.parse(day.length <= 10 ? day + "T00:00:00" : day);
+  if (isNaN(t)) return null;
+  return Math.ceil((t - Date.now()) / 864e5);
+}
+
+/* ---------- 런칭 · 캠페인 ---------- */
+function vLaunch() {
+  const cs = DATA.campaigns || [];
+  const head = `<div class="sheet"><h2>런칭 · 캠페인 <span class="small" style="font-weight:500">D-Day 와 체크리스트로 한눈에</span></h2>
+    <p class="sub">강의·제품·시리즈 런칭을 단계별로 관리합니다. 체크는 저장되고, 막힌 항목은 AI 팀에 바로 맡길 수 있어요. 데이터는 <code>workbench/campaigns.json</code>.</p></div>`;
+  if (!cs.length) return head + `<div class="empty"><b>아직 캠페인이 없습니다.</b> <code>workbench/campaigns.json</code> 에 하나 추가하면 D-Day·진행률·체크리스트가 나타납니다.</div>`;
+  return head + cs.map(c => {
+    const items = c.checklist || [], done = items.filter(x => x.done).length, pct = items.length ? Math.round(done / items.length * 100) : 0;
+    const d = wbDays(c.dday);
+    const dday = d == null ? "" : d > 0 ? "D-" + d : d === 0 ? "D-DAY" : "D+" + Math.abs(d);
+    const stages = (c.stages || []).map(s => `<span class="pill ${s.done ? "good" : "mute"}">${esc(s.name)}</span>`).join("");
+    const list = items.map((it, i) => `<li>
+      <input type="checkbox" data-wb="camp" data-id="${esc(c.id)}" data-i="${i}" ${it.done ? "checked" : ""} aria-label="${esc(it.text)}">
+      <span class="g">${esc(it.group || "")}</span>
+      <span style="flex:1">${esc(it.text)}</span>
+      <button class="btn ghost" style="padding:2px 8px;font-size:11px" data-wb="camp-job" data-id="${esc(c.id)}" data-i="${i}">AI 팀에 맡기기</button>
+    </li>`).join("");
+    return `<div class="camp">
+      <div class="ch"><b style="font-size:16px">${esc(c.name)}</b>${dday ? `<span class="dday">${esc(dday)}</span>` : ""}<span class="small">${esc(c.dday || "")}</span>
+        <span style="flex:1"></span><span class="pill mute">${done}/${items.length} · ${pct}%</span></div>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <div class="rf-row">${stages}</div>
+      <ul class="cl">${list || '<li class="small">체크리스트가 없습니다.</li>'}</ul>
+      ${(c.links || []).length ? `<div class="rf-row"><span class="small">자료</span>${c.links.map(l => `<a class="pill" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+/* ---------- AI 팀 ---------- */
+function vAI() {
+  const C = DATA.config || {}, O = DATA.ops || {};
+  const eng = (C.engines && C.engines.list) || [], agents = C.agents || [], wfs = C.workflows || [], routines = DATA.routines || [];
+  const presets = C.presets || [];
+  const machine = id => { const m = (C.machines || []).find(x => x.id === id); return m ? m.name : (id || "local"); };
+  const installed = eng.filter(e => e.installed).length;
+  const M = Object.assign({ bridge: true, agents: true, workflows: true, launch: true, status: true }, C.modules || {});
+  const agentCards = agents.map(a => `<div class="ai-card">
+      <div class="rf-row"><b>${esc(a.name)}</b><span class="role">${esc(a.role || "")}</span><span style="flex:1"></span>
+        <span class="pill ${a.installed === false ? "mute" : "good"}">${esc(a.modelLabel || a.model)}</span></div>
+      <dl class="ai-kv">
+        <dt>모델</dt><dd><span class="pill">${esc(a.model)}</span></dd>
+        <dt>머신</dt><dd><span class="pill">${esc(machine(a.machine))}</span></dd>
+        <dt>스킬</dt><dd>${(a.skills || []).map(s => `<span class="pill mono">${esc(s)}</span>`).join("") || '<span class="small">지정 없음</span>'}</dd>
+      </dl>
+      <div class="rf-row"><input class="vt-in" id="ai-task-${esc(a.id)}" placeholder="이 에이전트에게 맡길 일" style="flex:1;min-width:140px">
+        <button class="btn" data-wb="agent-job" data-id="${esc(a.id)}">발주</button></div>
+    </div>`).join("");
+  const wfCards = wfs.map(w => `<div class="ai-card">
+      <div class="rf-row"><b>${esc(w.name)}</b><span class="pill ${w.mode === "parallel" ? "warn" : "mute"}">${w.mode === "parallel" ? "병렬" : "직렬"}</span><span style="flex:1"></span>
+        <button class="btn ghost" data-wb="wf-run" data-id="${esc(w.id)}">지금 실행</button></div>
+      <div class="chain ${w.mode === "parallel" ? "par" : ""}">${(w.steps || []).map((s, i) => `${i ? `<span class="arrow">${w.mode === "parallel" ? "∥" : "→"}</span>` : ""}<div class="step"><b>${esc(s.agentName || s.agent)}</b><span>${esc(s.model || "")}</span></div>`).join("")}</div>
+      <span class="small">${esc(w.note || "")}</span>
+    </div>`).join("");
+  const routineRows = routines.map(r => `<tr><td><b>${esc(r.name)}</b><div class="small">${esc(r.workflow || "")}</div></td>
+      <td class="mono small">${esc(r.schedule)}</td><td class="small">${esc(r.human || "")}</td><td class="small">${esc(r.nextRun ? r.nextRun.slice(5, 16).replace("T", " ") : "–")}</td>
+      <td><button class="btn ghost" style="padding:3px 9px;font-size:11.5px" data-wb="routine" data-id="${esc(r.id)}" data-on="${r.enabled ? "0" : "1"}">${r.enabled ? "켜짐" : "꺼짐"}</button>
+      <button class="btn ghost" style="padding:3px 9px;font-size:11.5px" data-wb="routine-run" data-id="${esc(r.id)}">지금</button></td></tr>`).join("");
+  return `
+  <div class="sheet"><h2>AI 팀 <span class="pill ${O.mode === "live" ? "good" : "warn"}">${esc(O.mode || "demo")}</span></h2>
+    <p class="sub">Model × Machine × Skill — 역할마다 다른 엔진·머신·지식을 묶습니다. 무거운 앱 없이 GitHub 템플릿 · 웹 보드 · 경량 워커로 같은 일을 합니다.</p>
+    ${M.status ? `<div class="grid4">
+      <div class="hook"><span class="ev">엔진</span><b>${installed}/${eng.length} 감지</b><span class="small">기본 ${esc((C.engines && C.engines.default) || "-")}</span></div>
+      <div class="hook"><span class="ev">워커</span><b>${O.worker && O.worker.lastBeat ? "살아 있음" : "대기 중"}</b><span class="small">${O.worker && O.worker.lastBeat ? esc(O.worker.lastBeat.slice(5, 16).replace("T", " ")) : "python3 -m server worker"}</span></div>
+      <div class="hook"><span class="ev">발주</span><b>${fmt((O.jobs || {}).running || 0)} 실행 · ${fmt((O.jobs || {}).queued || 0)} 대기</b><span class="small">완료 ${fmt((O.jobs || {}).done || 0)}건</span></div>
+      <div class="hook"><span class="ev">브리지</span><b>${esc((O.bridge || {}).mode || "-")}</b><span class="small">${esc((O.bridge || {}).repo || "저장소 미연결")}</span></div>
+    </div>` : ""}
+    <div class="rf-row" style="margin-top:10px"><button class="btn ghost" data-wb="wizard">첫 연결 마법사 다시 열기</button>
+      <span class="small">${esc((C.brand && C.brand.name) || "")} · ${esc((C.repo && C.repo.slug) || "저장소 미연결")}</span></div>
+  </div>
+
+  <div class="sheet"><h2>연결</h2><p class="sub">저장소와 역할 이름, 기본 엔진을 바꿉니다. 저장하면 화면과 브리지가 바로 따라갑니다.</p>
+    <div class="grid2">
+      <label class="small">브랜드 이름<input id="ai-brand" value="${esc((C.brand && C.brand.name) || "")}"></label>
+      <label class="small">저장소 (owner/repo)<input id="ai-repo" value="${esc((C.repo && C.repo.slug) || "")}" placeholder="octocat/my-ai-team"></label>
+      <label class="small">브랜치<input id="ai-branch" value="${esc((C.repo && C.repo.branch) || "main")}"></label>
+      <label class="small">기본 엔진<select id="ai-engine">${eng.map(e => `<option value="${esc(e.key)}" ${C.engines && e.key === C.engines.default ? "selected" : ""}>${esc(e.label)}${e.installed ? " · 감지됨" : ""}</option>`).join("")}</select></label>
+      <label class="small">오너 이름<input id="ai-owner" value="${esc((C.roles && C.roles.ownerName) || "")}" placeholder="예: 대표"></label>
+      <label class="small">리드 이름<input id="ai-lead" value="${esc((C.roles && C.roles.leadName) || "")}" placeholder="예: 리드"></label>
+    </div>
+    <div class="rf-row" style="margin-top:8px"><span class="small">프리셋</span>${presets.map(p => `<button class="seg" data-wb="preset" data-key="${esc(p.key)}" aria-pressed="${p.key === C.preset}">${esc(p.label)}</button>`).join("")}
+      <span style="flex:1"></span><button class="btn" data-wb="save">저장</button></div>
+  </div>
+
+  <div class="sheet"><h2>엔진 <span class="small" style="font-weight:500">Claude Code · Codex · Antigravity · 커스텀 CLI</span></h2>
+    <div class="tbl-wrap"><table><thead><tr><th>엔진</th><th>상태</th><th>읽는 지침</th><th>메모</th></tr></thead><tbody>
+      ${eng.map(e => `<tr><td><b>${esc(e.label)}</b></td><td><span class="pill ${e.installed ? "good" : "bad"}">${e.installed ? "설치됨" : "미설치"}</span></td><td class="mono small">${esc(e.skills || "")}</td><td class="why">${esc(e.note || "")}</td></tr>`).join("")}
+    </tbody></table></div>
+  </div>
+
+  ${M.agents ? `<div class="sheet"><h2>에이전트 <span class="small" style="font-weight:500">${agents.length}명</span></h2>
+    <div class="ai-grid">${agentCards || '<p class="small">설정 파일에 에이전트가 없습니다.</p>'}</div></div>` : ""}
+
+  ${M.workflows ? `<div class="sheet"><h2>워크플로우 <span class="small" style="font-weight:500">직렬로 이어서, 병렬로 동시에</span></h2>
+    <div class="ai-grid">${wfCards || '<p class="small">워크플로우가 없습니다.</p>'}</div></div>
+
+  <div class="sheet"><h2>루틴</h2><p class="sub">같은 워크플로우를 주기로 돌립니다. 서버 시간 기준.</p>
+    ${routines.length ? `<div class="tbl-wrap"><table><thead><tr><th>루틴</th><th>스케줄</th><th>설명</th><th>다음 실행</th><th></th></tr></thead><tbody>${routineRows}</tbody></table></div>` : '<p class="small">루틴이 없습니다.</p>'}
+  </div>` : ""}`;
+}
+
+/* ---------- 첫 연결 위자드 (30초 인터뷰 → 맞춤 세팅) ---------- */
+const WB_PURPOSE = [
+  { key: "youtube", preset: "creator", label: "유튜브·콘텐츠 채널 운영", hint: "기획·썸네일·대본·발행을 리드와 함께", agents: ["기획", "썸네일", "대본"],
+    modules: { bridge: true, agents: true, workflows: true, launch: false, status: false } },
+  { key: "agents", preset: "creator", label: "나만의 AI 에이전트 팀", hint: "리서치·문서·자동화 팀을 세팅", agents: ["리서치", "문서", "자동화"],
+    modules: { bridge: true, agents: true, workflows: true, launch: false, status: true } },
+  { key: "business", preset: "consulting", label: "1인 기업·비즈니스 운영", hint: "세일즈·마케팅·제품·운영 올인원", agents: ["기획", "실행", "검토"],
+    modules: { bridge: true, agents: true, workflows: false, launch: true, status: false } },
+  { key: "dev", preset: "product", label: "개발·프로덕트 팀 협업", hint: "스펙·구현·리뷰·릴리스", agents: ["스펙", "구현", "리뷰"],
+    modules: { bridge: true, agents: true, workflows: true, launch: false, status: false } }
+];
+const WB_MODULES = [
+  ["bridge", "작업대 & 브리지 확인 카드"],
+  ["agents", "AI 에이전트 팀 (클로드·코덱스·안티그래비티)"],
+  ["workflows", "반복 루틴 & 직렬·병렬 워크플로우"],
+  ["launch", "프로젝트·캠페인 런칭 체크리스트"],
+  ["status", "머신 상태 모니터링"]
+];
+const WB_TOOLS = [["claude", "Claude Code"], ["codex", "Codex"], ["antigravity", "Antigravity"], ["mixed", "여러 개 혼용"]];
+let WB_WIZ = { step: 0, purpose: "youtube", tool: "claude", mode: "solo", brand: "", owner: "", lead: "", engine: "", repo: "", branch: "main", modules: null };
+function wbPurpose(key) { return WB_PURPOSE.find(p => p.key === key) || WB_PURPOSE[0]; }
+function wbEngine() { return WB_WIZ.tool === "mixed" ? "claude" : (WB_WIZ.tool || "claude"); }
+function wbModules() { return WB_WIZ.modules || wbPurpose(WB_WIZ.purpose).modules || {}; }
+function wbModuleList() { const m = wbModules(); return WB_MODULES.filter(([k]) => m[k]).map(([k]) => k).join(","); }
+function wbSetupPrompt() {
+  const p = wbPurpose(WB_WIZ.purpose), engine = wbEngine();
+  const repo = WB_WIZ.repo || "<내 저장소>";
+  return `my-ai-team 작업대를 '${p.label}' 용도로 세팅해줘.\n저장소: ${repo}\n- .env: WB_PRESET=${p.preset} WB_DEFAULT_ENGINE=${engine} WB_BRANCH=${WB_WIZ.branch || "main"}\n- bash setup.sh && ./run.sh (또는 python3 -m server serve)\n- AI 발주는 AI 팀 탭에서 ${engine} 엔진으로, 워커는 python3 -m server worker\n- 켤 모듈: ${wbModuleList()}\n- 추천 에이전트: ${p.agents.join(" · ")}\n먼저 CLAUDE.md/AGENTS.md 를 읽고, 저장소·역할 이름·기본 엔진 3가지만 확인한 뒤 진행해.`;
+}
+function wbCopy(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => wbToast("복사했습니다."), () => wbToast("복사하지 못했어요.", true)); return; }
+  } catch (_) {}
+  try {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); wbToast("복사했습니다.");
+  } catch (_) { wbToast("복사하지 못했어요 — 직접 선택해 주세요.", true); }
+}
+function wbWizard(force) {
+  const box = document.getElementById("wiz");
+  if (!box) return;
+  if (!force && localStorage.getItem("wb_onboarded")) { box.hidden = true; return; }
+  const C = DATA.config || {};
+  WB_WIZ = { step: 0, purpose: WB_WIZ.purpose || "youtube", tool: WB_WIZ.tool || "claude", mode: WB_WIZ.mode || "solo",
+    brand: (C.brand && C.brand.name) || (DATA.brand && DATA.brand.name) || "My AI Team",
+    owner: (C.roles && C.roles.ownerName) || "오너", lead: (C.roles && C.roles.leadName) || "리드",
+    engine: (C.engines && C.engines.default) || "claude", repo: (C.repo && C.repo.slug) || "", branch: (C.repo && C.repo.branch) || "main",
+    modules: C.modules || wbPurpose(WB_WIZ.purpose).modules || null };
+  wbWizRender();
+  box.hidden = false;
+}
+function wbWizRender() {
+  const box = document.getElementById("wiz"), w = WB_WIZ, p = wbPurpose(w.purpose);
+  const step0 = `<h2>이 작업대를 어디에 쓰시나요?</h2><p class="sub">30초면 끝나요. 고른 목적에 맞춰 보드·에이전트·체크리스트를 바로 세팅합니다.</p>
+    <div class="ai-grid" style="margin-top:12px">${WB_PURPOSE.map(x => `<button class="preset ${w.purpose === x.key ? "on" : ""}" data-wb="wiz-purpose" data-key="${x.key}"><b>${esc(x.label)}</b><span class="small">${esc(x.hint)}</span></button>`).join("")}</div>
+    <p class="small" style="margin-top:10px">어떻게 알게 되셨는지는 자유롭게 — 목적만 고르면 됩니다. 나중에 AI 팀 탭에서 바꿀 수 있어요.</p>`;
+  const step1 = `<h2>어떤 AI 로 돌리시나요?</h2><p class="sub">발주할 때 기본으로 고를 엔진입니다. 나중에 바꿀 수 있어요.</p>
+    <div class="rf-row" style="margin-top:10px">${WB_TOOLS.map(([k, t]) => `<button class="seg" data-wb="wiz-tool" data-key="${k}" aria-pressed="${w.tool === k}">${t}</button>`).join("")}</div>
+    <p class="sub" style="margin-top:16px">운영 방식</p>
+    <div class="rf-row"><button class="seg" data-wb="wiz-mode" data-key="solo" aria-pressed="${w.mode === "solo"}">혼자 씁니다</button>
+      <button class="seg" data-wb="wiz-mode" data-key="team" aria-pressed="${w.mode === "team"}">팀원·리드와 함께</button></div>
+    <p class="sub" style="margin-top:16px">필요한 모듈만 켜기 <span class="small">(나중에 AI 팀 탭에서 바꿀 수 있어요)</span></p>
+    <div class="rf-row" style="margin-top:4px">${WB_MODULES.map(([k, t]) => `<label class="seg" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-wb="wiz-mod" data-key="${k}" ${wbModules()[k] ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
+    <div class="sheet" style="margin-top:14px;background:var(--amber-bg);border-color:var(--amber)">
+      <b>추천 세팅 · ${esc(p.label)}</b>
+      <p class="small" style="margin:6px 0">프리셋 <b>${esc(p.preset)}</b> · 엔진 <b>${esc(wbEngine())}</b> · 모듈 <b>${esc(wbModuleList() || "없음")}</b> · 에이전트 ${p.agents.map(esc).join(" · ")}${w.mode === "team" ? " · 확인 카드로 오너와 주고받기" : " · 혼자여도 확인 카드는 그대로"}</p>
+      <pre class="cf-show" id="wiz-prompt" style="font-size:12px;max-height:150px">${esc(wbSetupPrompt())}</pre>
+      <div class="rf-row"><button class="btn ghost" data-wb="wiz-copy">이 세팅 프롬프트 복사</button><span class="small">Claude Code · Codex · Antigravity 어디에든 붙여 넣으세요.</span></div>
+    </div>`;
+  const step2 = `<h2>마지막으로, 이름만 정해 주세요</h2><p class="sub">비워 두면 샘플 데이터로 바로 시작합니다. 나중에 AI 팀 탭에서 연결할 수 있어요.</p>
+    <div class="ai-grid" style="margin-top:12px">
+      <label>브랜드 이름<input id="wiz-brand" value="${esc(w.brand)}"></label>
+      <label>오너 (결정하는 사람)<input id="wiz-owner" value="${esc(w.owner)}"></label>
+      <label>리드 (실행하는 사람)<input id="wiz-lead" value="${esc(w.lead)}"></label>
+      <label>기본 엔진<select id="wiz-engine">${((DATA.config && DATA.config.engines && DATA.config.engines.list) || []).map(e => `<option value="${esc(e.key)}" ${e.key === wbEngine() ? "selected" : ""}>${esc(e.label)}${e.installed ? " · 감지됨" : ""}</option>`).join("")}</select></label>
+      <label>저장소 (owner/repo)<input id="wiz-repo" value="${esc(w.repo)}" placeholder="octocat/my-ai-team"></label>
+      <label>브랜치<input id="wiz-branch" value="${esc(w.branch)}"></label>
+    </div>
+    <p class="small" style="margin-top:10px">토큰은 서버 환경 변수에만 둡니다. 브라우저로 내려오지 않아요.</p>`;
+  box.innerHTML = `<div class="box">
+    <div class="rf-row"><b style="font-size:15px">${esc((DATA.brand && DATA.brand.name) || "My AI Team")}</b><span style="flex:1"></span><button class="btn ghost" data-wb="wiz-close">나중에</button></div>
+    <div class="dots">${[0, 1, 2].map(i => `<i class="${i <= w.step ? "on" : ""}"></i>`).join("")}</div>
+    ${w.step === 0 ? step0 : w.step === 1 ? step1 : step2}
+    <div class="rf-row" style="margin-top:18px;justify-content:space-between">
+      <button class="btn ghost" data-wb="wiz-back" ${w.step === 0 ? "disabled" : ""}>이전</button>
+      <div class="rf-row">${w.step === 0 ? `<button class="btn ghost" data-wb="wiz-demo">데모로 둘러보기</button>` : ""}
+        ${w.step < 2 ? `<button class="btn" data-wb="wiz-next">다음</button>` : `<button class="btn" data-wb="wiz-done">시작하기</button>`}</div>
+    </div>
+  </div>`;
+}
+function wbWizRead() {
+  const get = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  if (document.getElementById("wiz-brand")) WB_WIZ.brand = get("wiz-brand");
+  if (document.getElementById("wiz-owner")) WB_WIZ.owner = get("wiz-owner");
+  if (document.getElementById("wiz-lead")) WB_WIZ.lead = get("wiz-lead");
+  if (document.getElementById("wiz-engine")) WB_WIZ.engine = get("wiz-engine");
+  if (document.getElementById("wiz-repo")) WB_WIZ.repo = get("wiz-repo");
+  if (document.getElementById("wiz-branch")) WB_WIZ.branch = get("wiz-branch");
+}
+async function wbWizFinish(demo) {
+  const w = WB_WIZ, p = wbPurpose(w.purpose);
+  if (!demo) {
+    const payload = { preset: p.preset, modules: wbModules(), brand: { name: w.brand }, owner: { name: w.owner }, lead: { name: w.lead }, engines: { default: w.engine || wbEngine() }, repo: { slug: w.repo || "", branch: w.branch || "main" } };
+    try {
+      const r = await fetch("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const doc = await r.json().catch(() => ({}));
+      if (!r.ok || doc.ok === false) throw new Error(doc.error || "저장하지 못했어요.");
+      localStorage.setItem("wb_onboarded", "1");
+      location.reload();
+      return;
+    } catch (err) {
+      try { localStorage.setItem("wb_config", JSON.stringify(payload)); } catch (_) {}
+      wbToast("정적 모드예요 — 설정은 이 브라우저에만 저장했습니다.", true);
+    }
+  }
+  localStorage.setItem("wb_onboarded", "1");
+  const box = document.getElementById("wiz"); if (box) box.hidden = true;
+  if (demo) wbToast("샘플 데이터로 시작합니다. 언제든 AI 팀 탭에서 연결하세요.");
+}
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-wb]");
+  if (!el) return;
+  const act = el.dataset.wb;
+  try {
+    if (act === "camp-job") {
+      const c = (DATA.campaigns || []).find(x => x.id === el.dataset.id);
+      const it = c && c.checklist[+el.dataset.i];
+      if (!it) return;
+      await wbPost("/api/jobs", { title: `${c.name} · ${it.text}`, prompt: `${c.name} 런칭 준비: ${it.text}\nD-Day ${c.dday || ""}\n끝나면 바뀐 것과 확인이 필요한 결정을 짧게 남겨 주세요.`, engine: ((DATA.config || {}).engines || {}).default || "claude", agent: "" });
+      wbToast("AI 팀에 발주했습니다.");
+      return;
+    }
+    if (act === "agent-job") {
+      const id = el.dataset.id, card = el.closest(".ai-card"), input = card ? card.querySelector("input") : null;
+      const task = input ? input.value.trim() : "";
+      if (!task) { wbToast("맡길 일을 한 줄 적어 주세요.", true); return; }
+      const a = ((DATA.config || {}).agents || []).find(x => x.id === id) || {};
+      await wbPost("/api/jobs", { title: `${a.name || id} · ${task.slice(0, 60)}`, prompt: task, engine: a.model || ((DATA.config || {}).engines || {}).default || "claude", agent: id, machine: a.machine || "local" });
+      wbToast("발주했습니다. 워커가 집어 갑니다.");
+      return;
+    }
+    if (act === "wf-run") {
+      const doc = await wbPost("/api/workflows/" + el.dataset.id + "/run", {});
+      wbToast("워크플로우를 큐에 넣었습니다 (" + doc.job.id + ")");
+      await wbReload("ai");
+      return;
+    }
+    if (act === "routine") {
+      await wbPost("/api/routines/" + el.dataset.id + "/toggle", { enabled: el.dataset.on === "1" });
+      wbToast("루틴을 바꿨습니다.");
+      await wbReload("ai");
+      return;
+    }
+    if (act === "routine-run") {
+      await wbPost("/api/routines/" + el.dataset.id + "/run", {});
+      wbToast("루틴을 실행했습니다.");
+      await wbReload("ai");
+      return;
+    }
+    if (act === "preset") {
+      const doc = await wbPost("/api/config", { preset: el.dataset.key }).catch(() => null);
+      if (!doc) {
+        try { await fetch("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preset: el.dataset.key }) }); } catch (_) {}
+      }
+      localStorage.setItem("wb_onboarded", "1");
+      location.reload();
+      return;
+    }
+    if (act === "save") {
+      const val = id => { const n = document.getElementById(id); return n ? n.value.trim() : ""; };
+      const payload = { brand: { name: val("ai-brand") }, owner: { name: val("ai-owner") }, lead: { name: val("ai-lead") }, engines: { default: val("ai-engine") }, repo: { slug: val("ai-repo"), branch: val("ai-branch") } };
+      const r = await fetch("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const doc = await r.json().catch(() => ({}));
+      if (!r.ok || doc.ok === false) throw new Error(doc.error || "저장하지 못했어요.");
+      await wbReload("ai");
+      wbToast("저장했습니다.");
+      return;
+    }
+    if (act === "wizard") { wbWizard(true); return; }
+    if (act === "wiz-purpose") { WB_WIZ.purpose = el.dataset.key; WB_WIZ.modules = wbPurpose(el.dataset.key).modules; wbWizRender(); return; }
+    if (act === "wiz-mod") { const m = Object.assign({}, wbModules()); m[el.dataset.key] = el.checked; WB_WIZ.modules = m; wbWizRender(); return; }
+    if (act === "wiz-tool") { WB_WIZ.tool = el.dataset.key; wbWizRender(); return; }
+    if (act === "wiz-mode") { WB_WIZ.mode = el.dataset.key; wbWizRender(); return; }
+    if (act === "wiz-copy") { wbCopy(wbSetupPrompt()); return; }
+    if (act === "wiz-next") { wbWizRead(); WB_WIZ.step = Math.min(2, WB_WIZ.step + 1); wbWizRender(); return; }
+    if (act === "wiz-back") { wbWizRead(); WB_WIZ.step = Math.max(0, WB_WIZ.step - 1); wbWizRender(); return; }
+    if (act === "wiz-close") { localStorage.setItem("wb_onboarded", "1"); const b = document.getElementById("wiz"); if (b) b.hidden = true; return; }
+    if (act === "wiz-demo") { await wbWizFinish(true); return; }
+    if (act === "wiz-done") { wbWizRead(); await wbWizFinish(false); return; }
+  } catch (err) { wbToast(String(err.message || err), true); }
+});
+document.addEventListener("change", async e => {
+  if (!e.target.matches('[data-wb="camp"]')) return;
+  try {
+    await wbPost(`/api/campaigns/${e.target.dataset.id}/toggle`, { index: +e.target.dataset.i });
+    await wbReload("launch");
+  } catch (err) { wbToast(String(err.message || err), true); e.target.checked = !e.target.checked; }
+});
+
+/* ---------- 틀 ---------- */
+const RENDER = { confirm: vConfirm, today: vToday, done: vDone, kpi: vKpi, radar: vRadar, episodes: vEpisodes, plans: vPlans, refs: vRefs, voice: vVoice, requests: vRequests, bridge: vBridge, launch: vLaunch, ai: vAI, harness: vHarness, handover: vHandover };
+function render(v) {
+  const el = document.getElementById("v-" + v);
+  el.innerHTML = RENDER[v]();
+  if (v === "radar") bindRadar();
+  if (v === "requests") bindRequests();
+  if (v === "refs") bindRefs();
+}
+function show(v) {
+  const MOD = (DATA.config && DATA.config.modules) || {};
+  if (v === "launch" && MOD.launch === false) v = "today";
+  if (v === "harness" && MOD.status === false) v = "today";
+  if (!RENDER[v]) v = "today";
+  document.querySelectorAll(".view").forEach(s => s.hidden = s.dataset.view !== v);
+  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
+  document.getElementById("vtitle").textContent = VIEWS.find(x => x[0] === v)[1];
+}
+function boot() {
+  if (!DATA) { document.querySelector("main").innerHTML = '<div class="empty"><b>데이터가 없습니다.</b> <code>python3 -m server serve</code> 로 켜거나 <code>data.json</code> 을 배포하세요.</div>'; return; }
+  const counts = { radar: DATA.radar.length, harness: DATA.rules.length, episodes: DATA.episodes.episodes.length,
+    plans: ((DATA.plans || {}).cards || []).length, refs: ((DATA.refs || {}).items || []).length, voice: ((DATA.voice || {}).reports || []).length || "",
+    bridge: brItems().filter(it => it.box === "owner" && !brDone(it)).length || "",
+    confirm: cfOpen().length || "",
+    today: DATA.episodes.episodes.filter(e => e.stage !== "done").reduce((a, e) => a + (e.next_human || []).filter(h => !DATA.gates.some(g => approved(e, g.key) && h.includes(`approve ${e.id} ${g.key}`))).length, 0) || "" };
+  let g = "";
+  // 하네스(테스트·깨뜨려 보기·문지기)는 내부 점검이라 메뉴에서 뺀다 — 주소 #harness로는 열림(리드 10/28)
+  const MOD = (DATA.config && DATA.config.modules) || {};
+  const visibleViews = VIEWS.filter(([k]) => k === "harness" ? MOD.status !== false : k === "launch" ? MOD.launch !== false : true);
+  document.getElementById("nav").innerHTML = visibleViews.map(([k, n, grp]) => { const h = grp !== g ? `<div class="nav-group">${grp}</div>` : ""; g = grp; return `${h}<a href="#${k}" data-v="${k}"><span>${n}</span><span class="cnt">${counts[k] ?? ""}</span></a>`; }).join("");
+  // 영상 메모(harness.review, 8767)는 이 맥의 컨펌본을 재생하므로 맥에서 연 작업대에만 보인다(리드 11/03 A안)
+  const ck = DATA.checks || {};
+  document.getElementById("topmeta").innerHTML = `${(DATA.seal || {}).tampered && DATA.seal.tampered.length ? '<span class="pill bad">상태 변조 감지</span>' : ""}<span class="pill mute">빌드 ${esc(DATA.built.slice(5, 16).replace("T", " "))}</span>`;
+  document.getElementById("foot").innerHTML = `<span>사람이 찍고, 사람이 고르고,<br>AI는 정해진 범위 안에서.</span><span>My AI Team · GitHub 템플릿</span>`;
+  let ok = 0;
+  Object.keys(RENDER).forEach(v => { try { render(v); if (document.getElementById("v-" + v).textContent.trim().length > 20) ok++; } catch (e) { window.__errs.push(v + ": " + e.message); } });
+  document.documentElement.setAttribute("data-ui-ok", String(ok));
+  if (window.__errs.length) document.documentElement.setAttribute("data-errors", window.__errs.join(" | "));
+  const go = () => show((location.hash || "#today").slice(1));
+  window.addEventListener("hashchange", go); go();
+  startRequests();
+  startConfirm();
+  startToday();
+  startRadarJobs();
+  wbWizard();
+}
+async function wbLoad() {
+  const srcs = ["/api/data", "data.json", "workbench/data.json"];
+  for (const src of srcs) {
+    try { const r = await fetch(src, { cache: "no-store" }); if (!r.ok) continue; const d = await r.json(); if (d && d.episodes) { DATA = d; break; } } catch (_) {}
+  }
+  if (!DATA || !DATA.episodes) {
+    document.querySelector("main").innerHTML = '<div class="empty"><b>데이터가 없습니다.</b> <code>python3 -m server serve</code> 로 작업대를 켜거나, GitHub Pages 로 배포해 주세요.</div>';
+    return;
+  }
+  if (DATA.brand) {
+    document.title = DATA.brand.name + " — 작업대";
+    const b = document.getElementById("brandName"); if (b) b.textContent = DATA.brand.name;
+    const t = document.getElementById("brandTag"); if (t && DATA.brand.tagline) t.textContent = DATA.brand.tagline;
+  }
+  boot();
+}
+wbLoad();
+</script>

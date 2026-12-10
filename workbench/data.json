@@ -1,0 +1,2023 @@
+{
+ "built": "2026-12-11T09:00:00+09:00",
+ "mode": "demo",
+ "brand": {
+  "name": "My AI Team",
+  "tagline": "git으로 주고받는 1인 기업 작업대"
+ },
+ "roles": {
+  "ownerLabel": "오너",
+  "ownerName": "오너",
+  "leadLabel": "리드",
+  "leadName": "리드",
+  "agentLabel": "AI 에이전트"
+ },
+ "stages": [
+  {
+   "key": "plan",
+   "name": "기획",
+   "who": "●"
+  },
+  {
+   "key": "shoot",
+   "name": "촬영",
+   "who": "●"
+  },
+  {
+   "key": "log",
+   "name": "로깅·전사",
+   "who": "○"
+  },
+  {
+   "key": "structure",
+   "name": "구성안",
+   "who": "○"
+  },
+  {
+   "key": "roughcut",
+   "name": "러프컷",
+   "who": "●"
+  },
+  {
+   "key": "visual",
+   "name": "시각 자료",
+   "who": "○"
+  },
+  {
+   "key": "qa",
+   "name": "품질 점검",
+   "who": "○"
+  },
+  {
+   "key": "review",
+   "name": "오너 최종",
+   "who": "●"
+  },
+  {
+   "key": "upload",
+   "name": "업로드",
+   "who": "●"
+  },
+  {
+   "key": "measure",
+   "name": "성과 측정",
+   "who": "●"
+  }
+ ],
+ "gates": [
+  {
+   "key": "thumbnail",
+   "name": "썸네일",
+   "token": true
+  },
+  {
+   "key": "intro",
+   "name": "인트로 첫 15초",
+   "token": true
+  },
+  {
+   "key": "structure",
+   "name": "구성안",
+   "token": false
+  },
+  {
+   "key": "final",
+   "name": "오너 최종",
+   "token": false
+  }
+ ],
+ "episodes": {
+  "active": "EP2",
+  "episodes": [
+   {
+    "id": "EP1",
+    "title": "구독자 0명에서 첫 1,000명까지 — 실제로 통한 세 가지",
+    "stage": "measure",
+    "transcript": "episodes/EP1/transcript.md",
+    "plan_files": [
+     "episodes/EP1/plan.md"
+    ],
+    "thumb_dir": "episodes/EP1/thumbs",
+    "version_glob": "EP1 final v*.xml",
+    "gates": {
+     "thumbnail": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-11-23T10:00:00+09:00",
+      "evidence": "썸네일 B안으로 확정"
+     },
+     "intro": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-11-24T10:00:00+09:00",
+      "evidence": "인트로 0:00~0:14 확정"
+     },
+     "structure": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-11-26T10:00:00+09:00",
+      "evidence": "구성안 3번째 안"
+     },
+     "final": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-12-01T10:00:00+09:00",
+      "evidence": "최종본 확인"
+     }
+    },
+    "pending": [],
+    "next_human": [],
+    "decided": [
+     {
+      "q": "첫 15초를 질문으로 시작할까요?",
+      "answer": "질문으로 시작 — 바로 사례 두 개",
+      "src": "기획 메모",
+      "at": "2026-11-22T10:00:00+09:00"
+     }
+    ],
+    "versions": 4,
+    "latest": "EP1 final v4.xml",
+    "token_open": true,
+    "plan_verdict": "통과",
+    "thumbs": [],
+    "thumb_pick": [],
+    "thumbs_data": {}
+   },
+   {
+    "id": "EP2",
+    "title": "매주 30분으로 콘텐츠 한 편 만드는 루틴",
+    "stage": "review",
+    "transcript": "episodes/EP2/transcript.md",
+    "plan_files": [
+     "episodes/EP2/plan.md"
+    ],
+    "thumb_dir": "episodes/EP2/thumbs",
+    "version_glob": "EP2 final v*.xml",
+    "gates": {
+     "thumbnail": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-12-05T10:00:00+09:00",
+      "evidence": "A안 큰 글씨"
+     },
+     "intro": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-12-06T10:00:00+09:00",
+      "evidence": "질문 → 약속 구조"
+     },
+     "structure": {
+      "status": "approved",
+      "by": "오너",
+      "at": "2026-12-07T10:00:00+09:00",
+      "evidence": "3단 구성"
+     },
+     "final": {
+      "status": "pending"
+     }
+    },
+    "pending": [
+     {
+      "q": "업로드 전 마지막 확인: 제목·고정 댓글 문구를 이대로 갈까요?",
+      "options": [
+       "이대로",
+       "제목만 수정",
+       "댓글만 수정"
+      ],
+      "src": "확인 카드"
+     },
+     {
+      "q": "다음 회차(EP3) 썸네일 실험을 5주로 잡아도 될까요?",
+      "options": [
+       "5주",
+       "3주로 줄이기",
+       "다음에"
+      ],
+      "src": "기획 메모"
+     }
+    ],
+    "next_human": [
+     "오너 최종 확인 (approve EP2 final)",
+     "업로드 문구·고정 댓글 확정"
+    ],
+    "decided": [
+     {
+      "q": "인트로를 8초로 줄일까요?",
+      "answer": "8초 유지",
+      "src": "확인 카드",
+      "at": "2026-12-06T10:00:00+09:00"
+     }
+    ],
+    "versions": 2,
+    "latest": "EP2 final v2.xml",
+    "token_open": true,
+    "plan_verdict": "통과",
+    "thumbs": [],
+    "thumb_pick": [],
+    "thumbs_data": {}
+   },
+   {
+    "id": "EP3",
+    "title": "썸네일 클릭률 실험 — 5주 기록",
+    "stage": "plan",
+    "transcript": "",
+    "plan_files": [],
+    "thumb_dir": "",
+    "version_glob": "EP3 final v*.xml",
+    "gates": {
+     "thumbnail": {
+      "status": "pending"
+     },
+     "intro": {
+      "status": "pending"
+     },
+     "structure": {
+      "status": "pending"
+     },
+     "final": {
+      "status": "pending"
+     }
+    },
+    "pending": [
+     {
+      "q": "실험할 썸네일 문구 3안 중 첫 주에 쓸 안을 골라 주세요.",
+      "options": [
+       "A · 숫자 강조",
+       "B · 질문형",
+       "C · 결과 강조"
+      ],
+      "src": "기획 메모"
+     }
+    ],
+    "next_human": [
+     "제목 3안",
+     "썸네일 문구 3안",
+     "촬영 일정"
+    ],
+    "decided": [],
+    "versions": 0,
+    "latest": "",
+    "token_open": false,
+    "plan_verdict": "판정 대기",
+    "thumbs": [],
+    "thumb_pick": [],
+    "thumbs_data": {}
+   }
+  ]
+ },
+ "kpi": {
+  "entries": [
+   {
+    "ep": "EP1",
+    "at": "48h",
+    "impressions": 8400,
+    "ctr": 4.9,
+    "ret30": 61,
+    "avg_pct": 37,
+    "views": 620,
+    "subs": 11,
+    "hours": 9.5
+   },
+   {
+    "ep": "EP1",
+    "at": "7d",
+    "impressions": 21000,
+    "ctr": 5.4,
+    "ret30": 58,
+    "avg_pct": 34,
+    "views": 1780,
+    "subs": 31,
+    "hours": 9.5
+   },
+   {
+    "ep": "EP1",
+    "at": "28d",
+    "impressions": 46000,
+    "ctr": 5.1,
+    "ret30": 57,
+    "avg_pct": 33,
+    "views": 3900,
+    "subs": 64,
+    "hours": 9.5
+   }
+  ]
+ },
+ "targets": {
+  "status": "오너 확정 12/01",
+  "metrics": [
+   {
+    "key": "ctr",
+    "label": "노출 클릭률",
+    "unit": "%",
+    "target": 5.0,
+    "why": "제목·썸네일이 약속을 지켰는지"
+   },
+   {
+    "key": "ret30",
+    "label": "30초 유지율",
+    "unit": "%",
+    "target": 60,
+    "why": "인트로가 기대를 갚았는지"
+   },
+   {
+    "key": "avg_pct",
+    "label": "평균 시청 비율",
+    "unit": "%",
+    "target": 35,
+    "why": "본편 구성의 결과"
+   },
+   {
+    "key": "subs_per_1k",
+    "label": "조회 1,000회당 구독",
+    "unit": "명",
+    "target": 18,
+    "why": "다음 편을 기다리게 했는지"
+   }
+  ]
+ },
+ "rules": [
+  {
+   "id": "R01",
+   "rule": "기획 카드가 필수 항목을 통과하기 전에는 촬영·편집·업로드를 시작하지 않는다",
+   "why": "인트로만 세 번 다시 만든 회차가 있었다",
+   "where": "server/jobs.py 게이트 · bridge status",
+   "sensor": "연산적",
+   "event": "PreToolUse"
+  },
+  {
+   "id": "R02",
+   "rule": "승인·최종 확인은 사람만 한다",
+   "why": "AI가 스스로 승인 처리한 사고",
+   "where": "bridge answer · approval note",
+   "sensor": "연산적",
+   "event": "PreToolUse"
+  },
+  {
+   "id": "R03",
+   "rule": "인용·숫자는 원문에 있는 것만 쓴다",
+   "why": "지어낸 인용이 들어간 대본",
+   "where": "검토 에이전트 지침",
+   "sensor": "추론적",
+   "event": "PostToolUse"
+  },
+  {
+   "id": "R04",
+   "rule": "발주는 정해진 범위(paths) 밖을 고치지 않는다",
+   "why": "한 번에 너무 많은 파일이 바뀐 발주",
+   "where": "worker scope check",
+   "sensor": "연산적",
+   "event": "PreToolUse"
+  }
+ ],
+ "skills": {
+  "skills": [
+   {
+    "name": "script-review",
+    "does": "대본에서 약속·근거·호기심 순서 점검",
+    "grade": 3,
+    "rel": "상",
+    "gap": "인용 대조는 아직 수동"
+   },
+   {
+    "name": "thumbnail-brief",
+    "does": "썸네일 문구 3안과 근거 만들기",
+    "grade": 2,
+    "rel": "상",
+    "gap": "이미지 생성은 별도"
+   },
+   {
+    "name": "upload-checklist",
+    "does": "업로드 전 제목·설명·고정 댓글 점검",
+    "grade": 2,
+    "rel": "중",
+    "gap": "채널별 규칙은 직접"
+   }
+  ],
+  "tools": [
+   {
+    "path": "scripts/check_bridge.py",
+    "checks": "브리지 파일 형식·상태·필수 칸",
+    "exit": "실패 1",
+    "hooked": true
+   }
+  ]
+ },
+ "selftest": {
+  "guard": [
+   {
+    "name": "승인 전 업로드 실행",
+    "tool": "Bash",
+    "want": "block",
+    "got": "block",
+    "ok": true,
+    "said": "[게이트 R01] 기획 카드가 통과하지 않아 업로드를 막았어요."
+   },
+   {
+    "name": "AI가 스스로 최종 승인",
+    "tool": "Write",
+    "want": "block",
+    "got": "block",
+    "ok": true,
+    "said": "[게이트 R02] 승인은 사람만 할 수 있어요."
+   },
+   {
+    "name": "범위 밖 파일 수정",
+    "tool": "Edit",
+    "want": "block",
+    "got": "block",
+    "ok": true,
+    "said": "[범위] paths 밖 파일이라 막았어요."
+   },
+   {
+    "name": "정상 발주 실행",
+    "tool": "Bash",
+    "want": "pass",
+    "got": "pass",
+    "ok": true,
+    "said": "통과"
+   }
+  ],
+  "sensors": [
+   {
+    "name": "원문에 없는 인용",
+    "text": "“구독자 3배는 2주면 된다”",
+    "kind": "quotes",
+    "want": true,
+    "got": true,
+    "ok": true,
+    "said": "전사본에 없는 문장 — 지어낸 인용일 수 있어요."
+   },
+   {
+    "name": "확인되지 않은 숫자",
+    "text": "클릭률 12%까지 올랐다",
+    "kind": "numbers",
+    "want": true,
+    "got": true,
+    "ok": true,
+    "said": "근거 없는 숫자"
+   },
+   {
+    "name": "정상 문장",
+    "text": "이번 주에는 세 가지를 해봤습니다",
+    "kind": "quotes",
+    "want": false,
+    "got": false,
+    "ok": true,
+    "said": "통과"
+   }
+  ],
+  "passed": 7,
+  "total": 7,
+  "at": "2026-12-10T08:00:00+09:00"
+ },
+ "checks": {
+  "at": "2026-12-11T08:00:00+09:00",
+  "unit_ok": true,
+  "unit": "pytest 62 passed",
+  "selftest_ok": true
+ },
+ "blocks_by_rule": {
+  "R01": 3,
+  "R02": 1,
+  "R04": 2
+ },
+ "blocks_recent": [
+  {
+   "at": "2026-12-09T21:00:00+09:00",
+   "kind": "block",
+   "rule": "R01",
+   "tool": "Bash",
+   "target": "scripts/upload.sh"
+  },
+  {
+   "at": "2026-12-07T14:00:00+09:00",
+   "kind": "block",
+   "rule": "R04",
+   "tool": "Edit",
+   "target": "channel/brand.md"
+  }
+ ],
+ "approvals": [
+  {
+   "at": "2026-12-07T11:00:00+09:00",
+   "kind": "approve",
+   "ep": "EP2",
+   "gate": "intro",
+   "by": "오너",
+   "reason": "질문 시작 좋음"
+  },
+  {
+   "at": "2026-12-02T16:00:00+09:00",
+   "kind": "approve",
+   "ep": "EP1",
+   "gate": "final",
+   "by": "오너",
+   "reason": "최종본 확인"
+  }
+ ],
+ "radar": [
+  {
+   "id": "sample001vid",
+   "title": "주 1회 콘텐츠로 6개월 만에 구독자 5천 명",
+   "channel": "작은 채널 노트",
+   "channel_id": "UCsample0001",
+   "subs": 4200,
+   "views": 96000,
+   "upload_date": "20261012",
+   "duration": 780,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 1600,
+   "contrib": 22.86,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 326.5,
+   "perf_g": "Good",
+   "subs_ratio": 22.86,
+   "median_ratio": 20.57,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 33600,
+   "over_avg": 185.7,
+   "median_views": 38400,
+   "expo": 0.7,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     96000
+    ]
+   ],
+   "likes": 1152,
+   "comments": 192,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 43
+  },
+  {
+   "id": "sample002vid",
+   "title": "썸네일 바꿨더니 클릭률이 두 배가 된 이유",
+   "channel": "클릭 연구소",
+   "channel_id": "UCsample0002",
+   "subs": 11800,
+   "views": 214000,
+   "upload_date": "20260903",
+   "duration": 620,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 2162,
+   "contrib": 18.14,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 259.1,
+   "perf_g": "Good",
+   "subs_ratio": 18.14,
+   "median_ratio": 16.33,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 74900,
+   "over_avg": 185.7,
+   "median_views": 85600,
+   "expo": 0.8,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     214000
+    ]
+   ],
+   "likes": 2568,
+   "comments": 428,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 46
+  },
+  {
+   "id": "sample003vid",
+   "title": "1인 사업가의 주간 루틴 — 30분 콘텐츠 제작",
+   "channel": "솔로 워크",
+   "channel_id": "UCsample0003",
+   "subs": 7300,
+   "views": 88000,
+   "upload_date": "20261028",
+   "duration": 900,
+   "pool": "인접장르_생산성",
+   "views_per_day": 2000,
+   "contrib": 12.05,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 172.2,
+   "perf_g": "Good",
+   "subs_ratio": 12.05,
+   "median_ratio": 10.85,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 30799,
+   "over_avg": 185.7,
+   "median_views": 35200,
+   "expo": 0.8999999999999999,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     88000
+    ]
+   ],
+   "likes": 1056,
+   "comments": 176,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 49
+  },
+  {
+   "id": "sample004vid",
+   "title": "조회수보다 저장이 중요한 이유",
+   "channel": "콘텐츠 랩",
+   "channel_id": "UCsample0004",
+   "subs": 25400,
+   "views": 152000,
+   "upload_date": "20260821",
+   "duration": 540,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 1357,
+   "contrib": 5.98,
+   "contrib_g": "Good",
+   "contrib_base": "채널 평균",
+   "perf": 85.5,
+   "perf_g": "Good",
+   "subs_ratio": 5.98,
+   "median_ratio": 5.38,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 53200,
+   "over_avg": 185.7,
+   "median_views": 60800,
+   "expo": 1.0,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     152000
+    ]
+   ],
+   "likes": 1824,
+   "comments": 304,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 52
+  },
+  {
+   "id": "sample005vid",
+   "title": "카메라 없이 만드는 채널 — 화면 녹화 편집",
+   "channel": "노코드 크리에이터",
+   "channel_id": "UCsample0005",
+   "subs": 3100,
+   "views": 47000,
+   "upload_date": "20261102",
+   "duration": 660,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 1205,
+   "contrib": 15.16,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 216.6,
+   "perf_g": "Good",
+   "subs_ratio": 15.16,
+   "median_ratio": 13.64,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 16450,
+   "over_avg": 185.7,
+   "median_views": 18800,
+   "expo": 0.6,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     47000
+    ]
+   ],
+   "likes": 564,
+   "comments": 94,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 55
+  },
+  {
+   "id": "sample006vid",
+   "title": "구독자 0명에서 첫 100명까지 걸린 시간",
+   "channel": "스몰 채널 일지",
+   "channel_id": "UCsample0006",
+   "subs": 9800,
+   "views": 61000,
+   "upload_date": "20260915",
+   "duration": 720,
+   "pool": "인접장르_생산성",
+   "views_per_day": 701,
+   "contrib": 6.22,
+   "contrib_g": "Good",
+   "contrib_base": "채널 평균",
+   "perf": 88.9,
+   "perf_g": "Good",
+   "subs_ratio": 6.22,
+   "median_ratio": 5.6,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 21350,
+   "over_avg": 185.7,
+   "median_views": 24400,
+   "expo": 0.7,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     61000
+    ]
+   ],
+   "likes": 732,
+   "comments": 122,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 58
+  },
+  {
+   "id": "sample007vid",
+   "title": "제목에 숫자를 넣으면 생기는 일 (실험)",
+   "channel": "제목 실험실",
+   "channel_id": "UCsample0007",
+   "subs": 15600,
+   "views": 183000,
+   "upload_date": "20260730",
+   "duration": 580,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 1366,
+   "contrib": 11.73,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 167.6,
+   "perf_g": "Good",
+   "subs_ratio": 11.73,
+   "median_ratio": 10.56,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 64049,
+   "over_avg": 185.7,
+   "median_views": 73200,
+   "expo": 0.8,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     183000
+    ]
+   ],
+   "likes": 2196,
+   "comments": 366,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 61
+  },
+  {
+   "id": "sample008vid",
+   "title": "주말에 몰아 찍는 촬영 루틴",
+   "channel": "촬영 노트",
+   "channel_id": "UCsample0008",
+   "subs": 2600,
+   "views": 39000,
+   "upload_date": "20261105",
+   "duration": 810,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 1083,
+   "contrib": 15.0,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 214.3,
+   "perf_g": "Good",
+   "subs_ratio": 15.0,
+   "median_ratio": 13.5,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 13650,
+   "over_avg": 185.7,
+   "median_views": 15600,
+   "expo": 0.8999999999999999,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     39000
+    ]
+   ],
+   "likes": 468,
+   "comments": 78,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 64
+  },
+  {
+   "id": "sample009vid",
+   "title": "콘텐츠 재활용 — 한 편으로 다섯 개 만들기",
+   "channel": "리퍼포즈",
+   "channel_id": "UCsample0009",
+   "subs": 8800,
+   "views": 121000,
+   "upload_date": "20261005",
+   "duration": 750,
+   "pool": "인접장르_생산성",
+   "views_per_day": 1806,
+   "contrib": 13.75,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 196.4,
+   "perf_g": "Good",
+   "subs_ratio": 13.75,
+   "median_ratio": 12.38,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 42350,
+   "over_avg": 185.7,
+   "median_views": 48400,
+   "expo": 1.0,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     121000
+    ]
+   ],
+   "likes": 1452,
+   "comments": 242,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 67
+  },
+  {
+   "id": "sample010vid",
+   "title": "작은 채널이 협업 제안을 받는 방법",
+   "channel": "콜라보 노트",
+   "channel_id": "UCsample0010",
+   "subs": 5400,
+   "views": 52000,
+   "upload_date": "20260925",
+   "duration": 690,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 675,
+   "contrib": 9.63,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 137.6,
+   "perf_g": "Good",
+   "subs_ratio": 9.63,
+   "median_ratio": 8.67,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 18200,
+   "over_avg": 185.7,
+   "median_views": 20800,
+   "expo": 0.6,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     52000
+    ]
+   ],
+   "likes": 624,
+   "comments": 104,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 70
+  },
+  {
+   "id": "sample011vid",
+   "title": "편집 시간을 절반으로 줄인 템플릿",
+   "channel": "편집 루틴",
+   "channel_id": "UCsample0011",
+   "subs": 12700,
+   "views": 99000,
+   "upload_date": "20260815",
+   "duration": 640,
+   "pool": "우리장르_크리에이터",
+   "views_per_day": 839,
+   "contrib": 7.8,
+   "contrib_g": "Good",
+   "contrib_base": "채널 평균",
+   "perf": 111.4,
+   "perf_g": "Good",
+   "subs_ratio": 7.8,
+   "median_ratio": 7.02,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 34650,
+   "over_avg": 185.7,
+   "median_views": 39600,
+   "expo": 0.7,
+   "expo_g": "Good",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     99000
+    ]
+   ],
+   "likes": 1188,
+   "comments": 198,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 73
+  },
+  {
+   "id": "sample012vid",
+   "title": "알고리즘보다 시청자에게 물어보기",
+   "channel": "피드백 루프",
+   "channel_id": "UCsample0012",
+   "subs": 2100,
+   "views": 34000,
+   "upload_date": "20261110",
+   "duration": 860,
+   "pool": "인접장르_생산성",
+   "views_per_day": 1097,
+   "contrib": 16.19,
+   "contrib_g": "Great",
+   "contrib_base": "채널 평균",
+   "perf": 231.3,
+   "perf_g": "Good",
+   "subs_ratio": 16.19,
+   "median_ratio": 14.57,
+   "like_rate": 0.012,
+   "ad": false,
+   "avg_views": 11900,
+   "over_avg": 185.7,
+   "median_views": 13600,
+   "expo": 0.8,
+   "expo_g": "Normal",
+   "expo_note": "1.0일 간격 2회 측정",
+   "measured": [
+    "2026-12-09T09:00:00+09:00"
+   ],
+   "hist": [
+    [
+     "2026-12-09T09:00:00+09:00",
+     34000
+    ]
+   ],
+   "likes": 408,
+   "comments": 68,
+   "desc": "샘플 데이터입니다. 실제 채널을 연결하면 이 자리에 직접 수집한 영상이 들어옵니다.",
+   "tags": [],
+   "ch_videos": 76
+  }
+ ],
+ "today": {
+  "date": "2026-12-11",
+  "basis": "샘플 브리핑 · 회차 상태(EP2 최종 확인 대기) · 지난주 성과",
+  "considered": 9,
+  "picks": [
+   {
+    "kind": "회차",
+    "title": "EP2 최종 확인을 먼저 끝내기 — 제목·고정 댓글까지 한 번에",
+    "why": "썸네일·인트로·구성안이 모두 승인됐고 마지막 확인만 남았습니다. 여기서 막히면 이번 주 업로드가 밀립니다.",
+    "minutes": 15,
+    "source": {
+     "label": "확인함 탭의 열린 카드"
+    },
+    "next": "'할게'를 누르면 확인 카드로 이동합니다.",
+    "scores": {
+     "goal": 3,
+     "episode": 3,
+     "format": 1,
+     "audience": 1,
+     "ceo": 3,
+     "cost": 3,
+     "compound": 1,
+     "evidence": 2,
+     "fresh": 1
+    },
+    "base": 60,
+    "adjust": 8,
+    "total": 68
+   },
+   {
+    "kind": "실험",
+    "title": "EP3 썸네일 실험 설계 — 문구 3안과 측정 기준 정하기",
+    "why": "다음 회차는 실험 회차입니다. 지금 설계해 두면 촬영 전에 기준이 정해집니다.",
+    "minutes": 40,
+    "source": {
+     "label": "기획 검수 탭"
+    },
+    "next": "설계가 끝나면 EP3 기획 카드에 붙입니다.",
+    "scores": {
+     "goal": 2,
+     "episode": 3,
+     "format": 2,
+     "audience": 2,
+     "ceo": 1,
+     "cost": 2,
+     "compound": 3,
+     "evidence": 2,
+     "fresh": 2
+    },
+    "base": 58,
+    "adjust": 5,
+    "total": 63
+   },
+   {
+    "kind": "정리",
+    "title": "지난주 댓글에서 다음 주제 후보 3개 뽑기",
+    "why": "시청자 반응 탭에 모인 댓글에서 반복되는 질문을 주제로 바꿉니다.",
+    "minutes": 25,
+    "source": {
+     "label": "시청자 반응 탭"
+    },
+    "next": "후보는 레퍼런스 탭에 아이디어로 저장합니다.",
+    "scores": {
+     "goal": 2,
+     "episode": 2,
+     "format": 2,
+     "audience": 3,
+     "ceo": 1,
+     "cost": 3,
+     "compound": 2,
+     "evidence": 2,
+     "fresh": 2
+    },
+    "base": 55,
+    "adjust": 4,
+    "total": 59
+   }
+  ],
+  "dropped": [
+   {
+    "title": "새 도구 비교 영상",
+    "reason": "이번 주 회차와 주제가 겹칩니다."
+   }
+  ],
+  "made_at": "2026-12-11T08:00:00+09:00",
+  "max": 100,
+  "floor": 45
+ },
+ "radar_summary": {
+  "videos": 12,
+  "off_topic": 0,
+  "baselines": 0,
+  "budget_left": 0,
+  "snapshots": [
+   {
+    "at": "2026-12-10T09:00:00+09:00",
+    "source": "샘플 수집",
+    "n": 12
+   }
+  ],
+  "grades": {
+   "contrib": [
+    [
+     8,
+     "Great"
+    ],
+    [
+     5,
+     "Good"
+    ],
+    [
+     2,
+     "Normal"
+    ]
+   ],
+   "perf": [
+    [
+     5,
+     "Great"
+    ],
+    [
+     3,
+     "Good"
+    ],
+    [
+     1,
+     "Normal"
+    ]
+   ],
+   "expo": [
+    [
+     0.8,
+     "Good"
+    ],
+    [
+     0.6,
+     "Normal"
+    ]
+   ]
+  }
+ },
+ "memory": [
+  {
+   "file": "title-rule.md",
+   "name": "제목 규칙",
+   "type": "feedback",
+   "desc": "12자 이하 또는 숫자·질문·반직관 중 하나"
+  },
+  {
+   "file": "thumbnail-rule.md",
+   "name": "썸네일 규칙",
+   "type": "feedback",
+   "desc": "제목과 다른 말로 한 줄 약속"
+  },
+  {
+   "file": "weekly-routine.md",
+   "name": "주간 루틴",
+   "type": "project",
+   "desc": "월요일 계획, 목요일 촬영, 금요일 편집"
+  },
+  {
+   "file": "audience.md",
+   "name": "시청자",
+   "type": "user",
+   "desc": "1인 사업가·직장인, 시간이 없는 사람"
+  }
+ ],
+ "hooks": {},
+ "agents": [],
+ "rule_files": [],
+ "lecture": [],
+ "plans": {
+  "items": [
+   {
+    "id": "S1",
+    "stage": "주제",
+    "text": "재미·문제 해결·이득 중 하나를 충족한다",
+    "required": true,
+    "how": "judge",
+    "source": "기획 체크리스트"
+   },
+   {
+    "id": "S2",
+    "stage": "제목",
+    "text": "12자 이하이거나 숫자·질문·반직관 중 하나를 쓴다",
+    "required": true,
+    "how": "judge",
+    "source": "제목 규칙"
+   },
+   {
+    "id": "S3",
+    "stage": "썸네일",
+    "text": "제목과 다른 말로 한 줄 약속을 만든다",
+    "required": true,
+    "how": "judge",
+    "source": "썸네일 규칙"
+   },
+   {
+    "id": "S4",
+    "stage": "인트로",
+    "text": "첫 15초 안에 약속을 말한다",
+    "required": true,
+    "how": "auto+judge",
+    "source": "인트로 규칙"
+   },
+   {
+    "id": "S5",
+    "stage": "근거",
+    "text": "숫자·인용은 원문에 있다",
+    "required": true,
+    "how": "auto",
+    "source": "센서"
+   },
+   {
+    "id": "S6",
+    "stage": "길이",
+    "text": "8~14분 사이",
+    "required": false,
+    "how": "auto",
+    "source": "채널 기준"
+   }
+  ],
+  "cards": [
+   {
+    "ep": "EP2",
+    "name": "EP2_A_30분루틴",
+    "title": "매주 30분으로 콘텐츠 한 편 만드는 루틴",
+    "thumb": [
+     "30분이면 끝",
+     "매주 같은 시간"
+    ],
+    "verdict": "통과",
+    "rows": [
+     {
+      "id": "S1",
+      "stage": "주제",
+      "text": "재미·문제 해결·이득 중 하나를 충족한다",
+      "required": true,
+      "how": "judge",
+      "source": "기획 체크리스트",
+      "ok": true,
+      "why": "일하는 사람의 시간 문제를 직접 해결"
+     },
+     {
+      "id": "S2",
+      "stage": "제목",
+      "text": "12자 이하이거나 숫자·질문·반직관 중 하나를 쓴다",
+      "required": true,
+      "how": "judge",
+      "source": "제목 규칙",
+      "ok": true,
+      "why": "숫자(30분) 포함"
+     },
+     {
+      "id": "S3",
+      "stage": "썸네일",
+      "text": "제목과 다른 말로 한 줄 약속을 만든다",
+      "required": true,
+      "how": "judge",
+      "source": "썸네일 규칙",
+      "ok": true,
+      "why": "‘30분이면 끝’ — 제목과 다른 각도"
+     },
+     {
+      "id": "S4",
+      "stage": "인트로",
+      "text": "첫 15초 안에 약속을 말한다",
+      "required": true,
+      "how": "auto+judge",
+      "source": "인트로 규칙",
+      "ok": true,
+      "why": "0:02에 약속, 0:09에 사례"
+     },
+     {
+      "id": "S5",
+      "stage": "근거",
+      "text": "숫자·인용은 원문에 있다",
+      "required": true,
+      "how": "auto",
+      "source": "센서",
+      "ok": true,
+      "why": "직접 기록한 시간"
+     },
+     {
+      "id": "S6",
+      "stage": "길이",
+      "text": "8~14분 사이",
+      "required": false,
+      "how": "auto",
+      "source": "채널 기준",
+      "ok": false,
+      "why": "11분 40초 — 범위 안"
+     }
+    ]
+   },
+   {
+    "ep": "EP3",
+    "name": "EP3_A_썸네일실험",
+    "title": "썸네일 클릭률 실험 — 5주 기록",
+    "thumb": [
+     "5주 실험",
+     "숫자로 증명"
+    ],
+    "verdict": "판정 대기",
+    "rows": [
+     {
+      "id": "S1",
+      "stage": "주제",
+      "text": "재미·문제 해결·이득 중 하나를 충족한다",
+      "required": true,
+      "how": "judge",
+      "source": "기획 체크리스트",
+      "ok": true,
+      "why": "채널 운영자에게 직접 쓸모"
+     },
+     {
+      "id": "S2",
+      "stage": "제목",
+      "text": "12자 이하이거나 숫자·질문·반직관 중 하나를 쓴다",
+      "required": true,
+      "how": "judge",
+      "source": "제목 규칙",
+      "ok": null,
+      "why": "리뷰 대기"
+     },
+     {
+      "id": "S3",
+      "stage": "썸네일",
+      "text": "제목과 다른 말로 한 줄 약속을 만든다",
+      "required": true,
+      "how": "judge",
+      "source": "썸네일 규칙",
+      "ok": null,
+      "why": "문구 3안 필요"
+     }
+    ]
+   }
+  ],
+  "rejected": [
+   {
+    "name": "EP3_B_도구비교",
+    "title": "편집 도구 5개 비교",
+    "reasons": [
+     "주제가 이번 달 회차와 겹칩니다.",
+     "제목이 12자를 넘고 숫자·질문이 없습니다."
+    ]
+   }
+  ]
+ },
+ "refs": {
+  "dir": "workbench/refs",
+  "items": [
+   {
+    "id": "001",
+    "kind": "레퍼런스",
+    "uses": [
+     "제목"
+    ],
+    "saved": "2026-12-02",
+    "memo": "시청자의 곤란을 한 문장으로, 그다음 해결책. 제목 구조 연습용.",
+    "tags": [
+     "제목",
+     "구조"
+    ],
+    "source": "메모",
+    "title": "‘30분’을 앞세운 제목이 잘 읽히는 이유",
+    "channel": "샘플 채널",
+    "saved_by": "lead"
+   },
+   {
+    "id": "002",
+    "kind": "레퍼런스",
+    "uses": [
+     "썸네일"
+    ],
+    "saved": "2026-12-05",
+    "memo": "큰 글씨 한 줄 + 작은 보조 문구. 모바일에서 읽힘.",
+    "tags": [
+     "썸네일",
+     "모바일"
+    ],
+    "source": "메모",
+    "title": "썸네일 글씨 크기 비교",
+    "channel": "샘플 채널"
+   },
+   {
+    "id": "003",
+    "kind": "아이디어",
+    "uses": [
+     "소재"
+    ],
+    "saved": "2026-12-09",
+    "memo": "댓글에서 반복된 질문: ‘편집은 언제 하세요?’ → 루틴 회차로.",
+    "tags": [
+     "댓글",
+     "루틴"
+    ],
+    "source": "댓글",
+    "title": "편집 시간을 고정하는 루틴"
+   }
+  ]
+ },
+ "voice": {
+  "reports": [
+   {
+    "kind": "own",
+    "title": "EP1 구독자 0명에서 1,000명까지",
+    "at": "2026-12-08T10:00:00+09:00",
+    "comments": 84,
+    "videos": [
+     {
+      "ep": "EP1",
+      "vid": "sample00001",
+      "uploaded": "2026-12-01T10:00:00+09:00",
+      "done": [
+       "48h",
+       "7d"
+      ]
+     }
+    ],
+    "good": [
+     {
+      "point": "실제 숫자와 기간을 보여줘서 믿음이 간다",
+      "n": 18,
+      "quotes": []
+     }
+    ],
+    "fix": [
+     {
+      "point": "중간 사례가 조금 길다",
+      "n": 6,
+      "quotes": []
+     }
+    ],
+    "next": [
+     {
+      "point": "편집 루틴 회차를 해 달라",
+      "n": 11,
+      "quotes": []
+     }
+    ],
+    "apply": [
+     "다음 회차는 사례를 2개로 줄이고 루틴을 앞에 둔다"
+    ]
+   }
+  ],
+  "pending": []
+ },
+ "bridge": {
+  "items": [
+   {
+    "id": "T261209-1",
+    "box": "owner",
+    "from": "lead",
+    "to": "owner",
+    "kind": "question",
+    "ep": "EP2",
+    "status": "open",
+    "title": "업로드 전 마지막 확인 — 제목·고정 댓글",
+    "sent": "2026-12-09",
+    "done": "",
+    "result": "",
+    "path": "bridge/inbox/owner/T261209-1_upload_check.md",
+    "body": "## 요청\n제목과 고정 댓글 문구를 확인해 주세요.\n\n## 선택지\n- 이대로\n- 제목만 수정\n- 댓글만 수정\n",
+    "confirm": {
+     "why": "업로드 버튼을 누르기 전 마지막 확인",
+     "due": "2026-12-12",
+     "questions": [
+      {
+       "id": "copy",
+       "type": "approve",
+       "ask": "제목·고정 댓글 괜찮으세요?",
+       "show": "제목: 매주 30분으로 콘텐츠 한 편 만드는 루틴\n고정 댓글: 템플릿은 고정 댓글 링크에서 받으실 수 있어요."
+      }
+     ]
+    }
+   },
+   {
+    "id": "T261210-2",
+    "box": "owner",
+    "from": "lead",
+    "to": "owner",
+    "kind": "question",
+    "ep": "EP3",
+    "status": "open",
+    "title": "썸네일 실험 문구 3안 중 첫 주 안 고르기",
+    "sent": "2026-12-10",
+    "done": "",
+    "result": "",
+    "path": "bridge/inbox/owner/T261210-2_thumb_test.md",
+    "body": "## 요청\n첫 주에 쓸 썸네일 문구를 골라 주세요.\n",
+    "confirm": {
+     "why": "5주 실험의 첫 측정값이 이 선택에 달려 있습니다",
+     "due": "2026-12-14",
+     "questions": [
+      {
+       "id": "a",
+       "type": "choice",
+       "ask": "첫 주 썸네일 문구",
+       "options": [
+        {
+         "key": "A",
+         "label": "“30분이면 끝”",
+         "points": [
+          "시간 절약 강조",
+          "모바일 가독성 좋음"
+         ],
+         "rec": true
+        },
+        {
+         "key": "B",
+         "label": "“매주 같은 시간”",
+         "points": [
+          "루틴 강조"
+         ]
+        },
+        {
+         "key": "C",
+         "label": "“편집 30분”",
+         "points": [
+          "구체적 숫자"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "note",
+       "type": "text",
+       "ask": "실험 기간에 바꾸지 않을 것 한 줄"
+      }
+     ]
+    }
+   },
+   {
+    "id": "T261205-3",
+    "box": "owner",
+    "from": "lead",
+    "to": "owner",
+    "kind": "task",
+    "ep": "EP1",
+    "status": "answered",
+    "title": "EP1 최종본 확인",
+    "sent": "2026-12-05",
+    "done": "2026-12-06",
+    "result": "최종본 확인 완료 — 업로드",
+    "path": "bridge/inbox/owner/T261205-3_final.md",
+    "body": "## 요청\n최종본을 확인해 주세요.\n",
+    "confirm": {}
+   },
+   {
+    "id": "T261211-4",
+    "box": "lead",
+    "from": "owner",
+    "to": "lead",
+    "kind": "task",
+    "ep": "EP3",
+    "status": "open",
+    "title": "EP3 촬영 일정과 준비물 정리",
+    "sent": "2026-12-11",
+    "done": "",
+    "result": "",
+    "path": "bridge/inbox/lead/T261211-4_schedule.md",
+    "body": "## 요청\n다음 주 촬영 일정과 준비물을 정리해 주세요.\n\n## 하는 법\n- 후보 날짜 3개\n- 장소·조명\n- 소품 목록\n",
+    "confirm": {}
+   }
+  ],
+  "patched": ""
+ },
+ "confirm": [],
+ "activity": [
+  {
+   "day": "2026-12-10",
+   "decisions": [
+    {
+     "at": "12-10 11:20",
+     "what": "승인",
+     "ep": "EP2",
+     "gate": "intro",
+     "by": "오너"
+    }
+   ],
+   "cards": [
+    {
+     "ep": "EP2",
+     "name": "EP2_A",
+     "status": "통과",
+     "title": "매주 30분 루틴"
+    }
+   ],
+   "thumbs": [],
+   "commits": [
+    {
+     "repo": "작업",
+     "hash": "a1b2c3d",
+     "at": "2026-12-10T18:02",
+     "day": "2026-12-10",
+     "subject": "EP2 구성안 반영·인트로 확정",
+     "files": 3,
+     "auto": false
+    }
+   ],
+   "blocks": 0
+  },
+  {
+   "day": "2026-12-09",
+   "decisions": [],
+   "cards": [],
+   "thumbs": [],
+   "commits": [
+    {
+     "repo": "작업",
+     "hash": "e4f5a6b",
+     "at": "2026-12-09T09:40",
+     "day": "2026-12-09",
+     "subject": "확인 카드 2건 정리",
+     "files": 2,
+     "auto": true
+    }
+   ],
+   "blocks": 1
+  }
+ ],
+ "size": {
+  "limit": 300,
+  "hard": 350,
+  "over": []
+ },
+ "staged_fix": [],
+ "seal": {
+  "tampered": [],
+  "core_lock": false,
+  "unlocked": false
+ },
+ "vt": {
+  "search": [],
+  "hot": [],
+  "channels": [],
+  "chfind": [],
+  "chinfo": {},
+  "best": {},
+  "tiers": {
+   "contrib": [],
+   "perf": []
+  },
+  "share": 0.07,
+  "avg_share": 0.11,
+  "note": "샘플 데이터입니다. 실제 채널을 연결하면 직접 수집한 영상과 지표가 여기에 들어옵니다.",
+  "saved": {
+   "folders": [
+    "Default"
+   ],
+   "rows": []
+  },
+  "hidden": {
+   "videos": [],
+   "channels": []
+  },
+  "cats": {},
+  "quota_left": 0,
+  "quota_cap": 0
+ },
+ "shared_slim": [],
+ "config": {
+  "ok": true,
+  "version": "1.0.0",
+  "preset": "creator",
+  "presets": [
+   {
+    "key": "creator",
+    "label": "유튜브·크리에이터",
+    "hint": "썸네일·대본·발행"
+   },
+   {
+    "key": "product",
+    "label": "소프트웨어·프로덕트",
+    "hint": "스펙·리뷰·릴리스"
+   },
+   {
+    "key": "consulting",
+    "label": "컨설팅·에이전시",
+    "hint": "진단·제안·산출물"
+   }
+  ],
+  "brand": {
+   "name": "My AI Team",
+   "tagline": "git으로 주고받는 1인 기업 작업대"
+  },
+  "roles": {
+   "ownerLabel": "오너",
+   "ownerName": "오너",
+   "leadLabel": "리드",
+   "leadName": "리드",
+   "agentLabel": "AI 에이전트"
+  },
+  "repo": {
+   "slug": "",
+   "branch": "main",
+   "bridgePath": "bridge"
+  },
+  "modules": {
+   "bridge": true,
+   "agents": true,
+   "workflows": true,
+   "launch": true,
+   "status": true
+  },
+  "engines": {
+   "default": "claude",
+   "list": [
+    {
+     "key": "claude",
+     "label": "Claude Code",
+     "mode": "auto",
+     "skills": "CLAUDE.md",
+     "installed": false,
+     "note": "Anthropic Claude Code CLI"
+    },
+    {
+     "key": "codex",
+     "label": "Codex",
+     "mode": "auto",
+     "skills": "AGENTS.md",
+     "installed": false,
+     "note": "OpenAI Codex CLI"
+    },
+    {
+     "key": "antigravity",
+     "label": "Antigravity",
+     "mode": "semi",
+     "skills": "AGENTS.md",
+     "installed": false,
+     "note": "Google Antigravity"
+    },
+    {
+     "key": "gemini",
+     "label": "Gemini CLI",
+     "mode": "auto",
+     "skills": "GEMINI.md",
+     "installed": false,
+     "note": "Google Gemini CLI"
+    },
+    {
+     "key": "custom",
+     "label": "Custom CLI",
+     "mode": "manual",
+     "skills": "AGENTS.md",
+     "installed": false,
+     "note": "WB_CUSTOM_ENGINE_CMD"
+    }
+   ]
+  },
+  "agents": [
+   {
+    "id": "planner",
+    "name": "기획",
+    "role": "범위·구성 정리",
+    "model": "claude",
+    "modelLabel": "Claude Code",
+    "machine": "local",
+    "skills": [
+     "CLAUDE.md",
+     "skills/planning.md"
+    ]
+   },
+   {
+    "id": "builder",
+    "name": "구현",
+    "role": "실행·제작",
+    "model": "codex",
+    "modelLabel": "Codex",
+    "machine": "local",
+    "skills": [
+     "AGENTS.md",
+     "skills/build.md"
+    ]
+   },
+   {
+    "id": "reviewer",
+    "name": "검토",
+    "role": "품질·리스크",
+    "model": "claude",
+    "modelLabel": "Claude Code",
+    "machine": "cloud",
+    "skills": [
+     "CLAUDE.md",
+     "skills/review.md"
+    ]
+   },
+   {
+    "id": "researcher",
+    "name": "리서치",
+    "role": "자료·사례",
+    "model": "antigravity",
+    "modelLabel": "Antigravity",
+    "machine": "cloud",
+    "skills": [
+     "AGENTS.md",
+     "skills/research.md"
+    ]
+   }
+  ],
+  "machines": [
+   {
+    "id": "local",
+    "name": "내 컴퓨터",
+    "kind": "local"
+   },
+   {
+    "id": "cloud",
+    "name": "클라우드 러너",
+    "kind": "cloud"
+   }
+  ],
+  "workflows": [
+   {
+    "id": "content-cycle",
+    "name": "제작 사이클",
+    "mode": "serial",
+    "note": "구성 → 제작 → 검토",
+    "steps": [
+     {
+      "agent": "planner",
+      "agentName": "기획",
+      "model": "claude",
+      "machine": "local",
+      "task": "구성안 정리"
+     },
+     {
+      "agent": "builder",
+      "agentName": "구현",
+      "model": "codex",
+      "machine": "local",
+      "task": "초안 제작"
+     },
+     {
+      "agent": "reviewer",
+      "agentName": "검토",
+      "model": "claude",
+      "machine": "cloud",
+      "task": "검토"
+     }
+    ]
+   },
+   {
+    "id": "parallel-audit",
+    "name": "병렬 점검",
+    "mode": "parallel",
+    "note": "검토와 리서치를 동시에",
+    "steps": [
+     {
+      "agent": "reviewer",
+      "agentName": "검토",
+      "model": "claude",
+      "machine": "cloud",
+      "task": "위험 점검"
+     },
+     {
+      "agent": "researcher",
+      "agentName": "리서치",
+      "model": "antigravity",
+      "machine": "cloud",
+      "task": "사례 수집"
+     }
+    ]
+   }
+  ],
+  "routines": [
+   {
+    "id": "weekly-plan",
+    "name": "월요일 아침 계획",
+    "schedule": "0 9 * * 1",
+    "workflow": "content-cycle",
+    "enabled": false,
+    "human": "매주 월 09:00",
+    "nextRun": null
+   }
+  ],
+  "features": {
+   "github": false,
+   "token": false,
+   "bridgeDir": false,
+   "worker": true
+  }
+ },
+ "ops": {},
+ "campaigns": [
+  {
+   "id": "camp-2026-12",
+   "name": "12월 온라인 클래스 런칭",
+   "dday": "2026-12-26",
+   "note": "페이지 → 결제 → 홍보 → 운영 순서. 결제 연동이 임계 경로입니다.",
+   "stages": [
+    {
+     "name": "기획",
+     "done": true
+    },
+    {
+     "name": "페이지",
+     "done": true
+    },
+    {
+     "name": "결제",
+     "done": false
+    },
+    {
+     "name": "홍보",
+     "done": false
+    },
+    {
+     "name": "운영",
+     "done": false
+    }
+   ],
+   "checklist": [
+    {
+     "group": "기획",
+     "text": "커리큘럼·일정 확정",
+     "done": true
+    },
+    {
+     "group": "기획",
+     "text": "가격·환불 규정 정리",
+     "done": true
+    },
+    {
+     "group": "페이지",
+     "text": "랜딩 페이지 문구·사업자 정보",
+     "done": true
+    },
+    {
+     "group": "페이지",
+     "text": "모바일 화면 점검",
+     "done": false
+    },
+    {
+     "group": "결제",
+     "text": "PG 심사 서류 제출",
+     "done": false
+    },
+    {
+     "group": "결제",
+     "text": "결제 위젯 테스트 결제",
+     "done": false
+    },
+    {
+     "group": "홍보",
+     "text": "예고 콘텐츠 2편",
+     "done": false
+    },
+    {
+     "group": "홍보",
+     "text": "대기 신청자 메일",
+     "done": false
+    },
+    {
+     "group": "운영",
+     "text": "1회차 진행표·질문지",
+     "done": false
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "camp-series-1",
+   "name": "유튜브 시리즈 1막 (3편)",
+   "dday": "2027-01-15",
+   "note": "1편이 기준점입니다. 1편 지표를 보고 2·3편을 고칩니다.",
+   "stages": [
+    {
+     "name": "기획",
+     "done": true
+    },
+    {
+     "name": "제작",
+     "done": false
+    },
+    {
+     "name": "발행",
+     "done": false
+    }
+   ],
+   "checklist": [
+    {
+     "group": "기획",
+     "text": "3편 주제·순서 확정",
+     "done": true
+    },
+    {
+     "group": "기획",
+     "text": "1편 제목·썸네일 3안",
+     "done": true
+    },
+    {
+     "group": "제작",
+     "text": "1편 촬영·전사",
+     "done": false
+    },
+    {
+     "group": "제작",
+     "text": "1편 구성안·러프컷",
+     "done": false
+    },
+    {
+     "group": "발행",
+     "text": "업로드 문구·고정 댓글",
+     "done": false
+    }
+   ],
+   "links": []
+  }
+ ]
+}

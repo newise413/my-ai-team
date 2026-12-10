@@ -1,0 +1,54 @@
+{
+  "engines": [
+    {
+      "key": "claude",
+      "label": "Claude Code",
+      "bin": "claude",
+      "args": ["-p", "{prompt}", "--permission-mode", "acceptEdits"],
+      "mode": "auto",
+      "skills": "CLAUDE.md",
+      "docs": "https://docs.claude.com/en/docs/claude-code/overview",
+      "note": "Anthropic Claude Code CLI. Reads CLAUDE.md in the repo."
+    },
+    {
+      "key": "codex",
+      "label": "Codex",
+      "bin": "codex",
+      "args": ["exec", "{prompt}"],
+      "mode": "auto",
+      "skills": "AGENTS.md",
+      "docs": "https://github.com/openai/codex",
+      "note": "OpenAI Codex CLI. Reads AGENTS.md in the repo."
+    },
+    {
+      "key": "antigravity",
+      "label": "Antigravity",
+      "bin": "antigravity",
+      "args": ["--prompt", "{prompt}"],
+      "mode": "semi",
+      "skills": "AGENTS.md",
+      "docs": "https://antigravity.google",
+      "note": "Google Antigravity agent CLI. Falls back to the Antigravity IDE prompt panel."
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini CLI",
+      "bin": "gemini",
+      "args": ["-p", "{prompt}"],
+      "mode": "auto",
+      "skills": "GEMINI.md",
+      "docs": "https://github.com/google-gemini/gemini-cli",
+      "note": "Google Gemini CLI. Reads GEMINI.md in the repo."
+    },
+    {
+      "key": "custom",
+      "label": "Custom CLI",
+      "bin": "",
+      "args": [],
+      "mode": "manual",
+      "skills": "AGENTS.md",
+      "docs": "",
+      "note": "Anything that accepts a prompt: set WB_CUSTOM_ENGINE_CMD, e.g. 'my-agent run {prompt}'."
+    }
+  ]
+}

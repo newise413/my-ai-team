@@ -1,0 +1,38 @@
+name: Sync upstream workbench
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"   # 월요일 10:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check upstream
+        env:
+          UPSTREAM_REPO: ${{ vars.UPSTREAM_REPO }}
+          UPSTREAM_TOKEN: ${{ secrets.UPSTREAM_TOKEN }}
+        run: |
+          python -m pip install -q -r requirements-dev.txt
+          if [ -z "$UPSTREAM_REPO" ]; then echo "UPSTREAM_REPO not set — skip"; exit 0; fi
+          git clone --depth 1 "https://x-access-token:${UPSTREAM_TOKEN}@github.com/${UPSTREAM_REPO}.git" /tmp/upstream
+          python scripts/sync_from_upstream.py --from /tmp/upstream --check
+      - name: Apply and open PR when safe
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REPO: ${{ vars.UPSTREAM_REPO }}
+          UPSTREAM_TOKEN: ${{ secrets.UPSTREAM_TOKEN }}
+        run: |
+          if [ -z "$UPSTREAM_REPO" ]; then exit 0; fi
+          cp -r /tmp/upstream /tmp/upstream-copy
+          python scripts/sync_from_upstream.py --from /tmp/upstream-copy --apply --open-pr

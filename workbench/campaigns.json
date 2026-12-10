@@ -1,0 +1,48 @@
+{
+  "campaigns": [
+    {
+      "id": "camp-2026-12",
+      "name": "12월 온라인 클래스 런칭",
+      "dday": "2026-12-26",
+      "note": "페이지 → 결제 → 홍보 → 운영 순서. 결제 연동이 임계 경로입니다.",
+      "stages": [
+        { "name": "기획", "done": true },
+        { "name": "페이지", "done": true },
+        { "name": "결제", "done": false },
+        { "name": "홍보", "done": false },
+        { "name": "운영", "done": false }
+      ],
+      "checklist": [
+        { "group": "기획", "text": "커리큘럼·일정 확정", "done": true },
+        { "group": "기획", "text": "가격·환불 규정 정리", "done": true },
+        { "group": "페이지", "text": "랜딩 페이지 문구·사업자 정보", "done": true },
+        { "group": "페이지", "text": "모바일 화면 점검", "done": false },
+        { "group": "결제", "text": "PG 심사 서류 제출", "done": false },
+        { "group": "결제", "text": "결제 위젯 테스트 결제", "done": false },
+        { "group": "홍보", "text": "예고 콘텐츠 2편", "done": false },
+        { "group": "홍보", "text": "대기 신청자 메일", "done": false },
+        { "group": "운영", "text": "1회차 진행표·질문지", "done": false }
+      ],
+      "links": []
+    },
+    {
+      "id": "camp-series-1",
+      "name": "유튜브 시리즈 1막 (3편)",
+      "dday": "2027-01-15",
+      "note": "1편이 기준점입니다. 1편 지표를 보고 2·3편을 고칩니다.",
+      "stages": [
+        { "name": "기획", "done": true },
+        { "name": "제작", "done": false },
+        { "name": "발행", "done": false }
+      ],
+      "checklist": [
+        { "group": "기획", "text": "3편 주제·순서 확정", "done": true },
+        { "group": "기획", "text": "1편 제목·썸네일 3안", "done": true },
+        { "group": "제작", "text": "1편 촬영·전사", "done": false },
+        { "group": "제작", "text": "1편 구성안·러프컷", "done": false },
+        { "group": "발행", "text": "업로드 문구·고정 댓글", "done": false }
+      ],
+      "links": []
+    }
+  ]
+}
