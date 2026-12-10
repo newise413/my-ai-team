@@ -1597,7 +1597,8 @@ async function cfSend(id, btn) {
     if (doc.mode === "static") say("파일에 저장할 수 없는 환경이에요 — 아래 '보낸 원문'을 참고해 주세요.", true);
   } catch (err) {
     btn.disabled = false;
-    say(String(err.message || "보내지 못했어요. 잠시 뒤 다시 눌러 주세요."), true);
+    const msg = String(err.message || "");
+    say(/40[45]/.test(msg) ? "이 화면은 읽기 전용이에요. 서버(python3 -m server serve)에서 열면 카드가 저장됩니다." : (msg || "보내지 못했어요. 잠시 뒤 다시 눌러 주세요."), true);
     return;
   }
   render("confirm"); cfCount();
