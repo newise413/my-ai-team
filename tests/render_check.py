@@ -63,6 +63,32 @@ def render_all(data: dict) -> dict:
     return json.loads(ctx.eval("__out && JSON.stringify(__out)"))
 
 
+def boot_shell(data: dict, modules: dict | None = None) -> dict:
+    """Run boot() with the DOM shim: nav, wizard and the first screen."""
+    import copy
+
+    doc = copy.deepcopy(data)
+    if modules is not None:
+        doc.setdefault("config", {})["modules"] = modules
+    ctx = quickjs.Context()
+    script = extract_script(PAGE.read_text(encoding="utf-8"))
+    code = (
+        "\n;DATA = " + json.dumps(doc, ensure_ascii=False) + ";\n"
+        "boot();\n"
+        "JSON.stringify({ nav: __els['nav'] ? __els['nav'].innerHTML : '',"
+        " title: __els['vtitle'] ? __els['vtitle'].textContent : '',"
+        " wizardHidden: __els['wiz'] ? __els['wiz'].hidden : null,"
+        " today: __els['v-today'] ? __els['v-today'].innerHTML.length : 0,"
+        " errors: window.__errs || [] });"
+    )
+    ctx.eval(SHIM + "\n" + script + code)
+    return json.loads(ctx.eval("JSON.stringify({ nav: __els['nav'] ? __els['nav'].innerHTML : '',"
+                               " title: __els['vtitle'] ? __els['vtitle'].textContent : '',"
+                               " wizardHidden: __els['wiz'] ? __els['wiz'].hidden : null,"
+                               " today: __els['v-today'] ? __els['v-today'].innerHTML.length : 0,"
+                               " errors: window.__errs || [] })"))
+
+
 def main() -> int:
     data = json.loads((ROOT / "workbench" / "data.json").read_text(encoding="utf-8"))
     out = render_all(data)

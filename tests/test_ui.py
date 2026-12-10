@@ -100,6 +100,24 @@ def test_render_every_view_with_sample_data():
     assert "Claude Code" in out["ai"]["text"]
 
 
+def test_boot_shell_and_modules():
+    pytest.importorskip("quickjs")
+    import json as _json
+
+    from tests.render_check import boot_shell
+
+    data = _json.loads((ROOT / "workbench" / "data.json").read_text(encoding="utf-8"))
+    shell = boot_shell(data)
+    assert shell["title"] == "오늘"
+    assert "오너 확인" in shell["nav"] and "AI 팀" in shell["nav"] and "런칭·캠페인" in shell["nav"]
+    assert shell["wizardHidden"] is False, "첫 방문에는 30초 인터뷰가 떠야 한다"
+    assert shell["today"] > 500
+
+    off = boot_shell(data, {"bridge": True, "agents": True, "workflows": True, "launch": False, "status": False})
+    assert "런칭·캠페인" not in off["nav"]
+    assert "운영 점검" not in off["nav"]
+
+
 def test_cli_and_agent_docs_interview():
     claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")

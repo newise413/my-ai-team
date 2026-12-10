@@ -50,7 +50,7 @@ bash setup.sh            # Windows: powershell -ExecutionPolicy Bypass -File set
 | AI 엔진 설치 | `claude` / `codex` / `antigravity` 중 쓰는 것 | 계정·요금 |
 | 답을 저장할 곳 | 기본은 로컬 `data/`, 연결하면 저장소의 `bridge/` | 어디에 남길지 |
 
-`setup.sh` 는 `gh auth token` 이 있으면 자동으로 잡고, 없으면 데모로 뜹니다.
+`setup.sh` 는 `gh` 로그인이 되어 있으면 그대로 쓰고(토큰을 파일에 저장하지 않음), 없으면 데모로 뜹니다.
 토큰은 **서버에서만** 쓰고 브라우저로 보내지 않습니다.
 
 ## 화면에서 바로 되는 일
