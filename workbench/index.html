@@ -800,6 +800,15 @@ async function vjRun(kind, args, label) {
 async function startRadarJobs() {
   VJ.local = false; VJ.db = null;
   VJ.msg = "지금은 보기 전용입니다. 실제 수집은 수집기(선택)를 연결하면 켜집니다.";
+  radarLiveApply(DATA.radar_live || {});
+  try {
+    const r = await fetch("/api/radar", { cache: "no-store" });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.ok === true) { RL.live = true; radarLiveApply(d); VJ.msg = ""; }
+    }
+  } catch (_) {}
+  if (RL.live) radarRender();
 }
 const vjBar = () => { const V = vtD(), pend = VJ.jobs.filter(j => (j.status || "요청") === "요청"), last = VJ.jobs.find(j => j.status === "완료" || j.status === "실패");
   return `<div class="vt-bar" role="status" aria-live="polite">${VJ.busy ? `<span class="pill me">${esc(VJ.busy)} 중…</span>` : ""}${VJ.msg ? `<span class="small" style="color:var(--ink)">${esc(VJ.msg)}</span>` : ""}
@@ -1066,6 +1075,123 @@ function chFindHtml() {
   </tbody></table></div>
   <p class="small" style="margin:8px 0 0">조회수대비 구독전환 = 구독자 ÷ 누적 조회수 · 일평균 구독전환 = 구독자 ÷ 개설 후 일수 · 영상성과 = 평균 조회수 ÷ (구독자 × 7%)(추정) · 성장속도 = 최근 영상 중 지금 오르는(노출 확률 Normal 이상) 편수. 채널명을 누르면 채널 정보가 열립니다.</p>`;
 }
+/* ---------- 3-2. 주제 레이더 · 실시간 수집 (server/radar.py) ---------- */
+// 서버가 있으면 /api/radar 로 키워드·수집 결과를 주고받고, 없으면(공유 페이지) 샘플을 보여 주며 잠깁니다
+const RL = { live: false, busy: "", msg: "", keywords: [], items: [], summary: {}, updated: "", sample: false, suggested: [], source: "", onlyPicked: false, limit: 20 };
+const RL_SRC = [["", "전체"], ["news", "뉴스"], ["youtube", "유튜브"]];
+function radarLiveLocal() { return !!RL.live; }
+function radarLiveOff() { return radarLiveLocal() ? "" : "disabled"; }
+function radarLiveTip() { return radarLiveLocal() ? "" : ' title="맥 작업대에서 실행"'; }
+function radarLiveApply(d) {
+  if (!d) return;
+  RL.ready = true;
+  RL.keywords = (d.keywords || []).map(k => (typeof k === "string" ? k : (k && k.q) || "")).filter(Boolean);
+  RL.items = d.items || [];
+  RL.summary = d.summary || {};
+  RL.updated = d.updated || "";
+  RL.suggested = d.suggested || [];
+  RL.sample = !!d.sample;
+}
+function radarLiveRows() {
+  return (RL.items || []).filter(it => (!RL.source || it.source === RL.source) && (!RL.onlyPicked || it.picked)).slice(0, RL.limit || 20);
+}
+function radarLiveRow(it) {
+  const yt = it.source === "youtube";
+  const when = (it.published || "").slice(0, 10) || it.published_text || (it.fetched || "").slice(5, 16).replace("T", " ");
+  const meta = [it.keyword, yt ? it.channel : it.publisher, when, it.views != null ? `조회 ${short(it.views)}` : "", it.subs != null ? `구독 ${short(it.subs)}` : ""].filter(Boolean).join(" · ");
+  return `<li style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;list-style:none">
+    <span class="pill ${yt ? "warn" : "mute"}">${yt ? "유튜브" : "뉴스"}</span>
+    <span style="flex:1;min-width:200px"><a class="vt-link" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a><div class="small">${esc(meta)}</div></span>
+    ${it.picked ? '<span class="pill good">기획 후보</span>' : `<button type="button" class="seg" data-rl-pick="${esc(it.id)}" ${radarLiveOff()}${radarLiveTip()}>기획</button>`}
+    <button type="button" class="seg" data-rl-job="${esc(it.id)}" ${radarLiveOff()}${radarLiveTip()}>발주</button></li>`;
+}
+function radarLiveHtml() {
+  if (!RL.ready) radarLiveApply(DATA.radar_live || {});
+  const L = RL, kw = L.keywords || [], rows = radarLiveRows(), total = (L.items || []).length, S = L.summary || {};
+  const when = L.updated ? L.updated.slice(5, 16).replace("T", " ") : "";
+  const notice = L.live
+    ? (L.sample ? '<p class="small"><span class="pill warn">샘플</span> 아직 직접 받아 온 항목이 없어 예시를 보여 줍니다. 키워드를 넣고 [실시간 수집]을 누르면 실제 뉴스·유튜브가 들어옵니다.</p>' : "")
+    : `<p class="small"><span class="pill mute">보기 전용</span> 지금은 서버 없는 공유 화면입니다. 맥에서 <code>python3 -m server serve</code> 로 작업대를 켜면 이 자리에서 바로 수집·발주가 됩니다.${L.sample ? " 아래는 샘플 항목입니다." : ""}</p>`;
+  return `<div class="sheet" id="r-live-sheet">
+  <h2>실시간 주제 수집 <span class="small" style="font-weight:500">${L.live ? "구글 뉴스 RSS · 유튜브 공개 검색" : "보기 전용"}</span></h2>
+  <p class="sub">키워드를 저장해 두고 [실시간 수집]을 누르면 그 키워드로 지금 올라온 뉴스와 영상을 가져옵니다. 항목은 회차 기획 후보로 담거나 AI 팀에 바로 발주할 수 있습니다.</p>
+  ${notice}
+  <div class="rf-row">
+    <input type="search" id="r-live-kw" class="vt-in" placeholder="관심 키워드 (예: AI 에이전트)" aria-label="추가할 키워드" ${radarLiveOff()}>
+    <button type="button" class="btn ghost" data-rl="add" ${radarLiveOff()}>추가</button>
+    <button type="button" class="btn" data-rl="collect" ${L.live && !L.busy && kw.length ? "" : "disabled"}>${L.busy ? esc(L.busy) + "…" : "실시간 수집"}</button>
+    ${L.msg ? `<span class="small" style="color:var(--ink)">${esc(L.msg)}</span>` : ""}
+  </div>
+  <div class="rf-row" style="margin-top:6px"><span class="small">저장된 키워드 ${kw.length}개</span>
+    ${kw.map(k => `<button type="button" class="seg" data-rl-del="${esc(k)}" title="눌러서 목록에서 빼기" ${radarLiveOff()}>${esc(k)}<span class="n">×</span></button>`).join("") || '<span class="small">아직 없습니다 — 추천에서 고르거나 직접 넣어 보세요.</span>'}
+  </div>
+  ${(L.suggested || []).length ? `<div class="rf-row"><span class="small">추천</span>${L.suggested.map(k => `<button type="button" class="seg" data-rl-add="${esc(k)}" ${radarLiveOff()}>+ ${esc(k)}</button>`).join("")}</div>` : ""}
+  <div class="rf-row" style="margin-top:10px">
+    <span class="small">${when ? `마지막 수집 ${esc(when)}` : "아직 수집한 적 없음"} · 뉴스 ${fmt(S.news || 0)} · 유튜브 ${fmt(S.youtube || 0)} · 기획 후보 ${fmt(S.picked || 0)}</span>
+    <span style="flex:1"></span>
+    <span class="rf-row" role="group" aria-label="출처">${RL_SRC.map(([v, t]) => `<button type="button" class="seg" data-rl-src="${v}" aria-pressed="${L.source === v}">${t}${v === "" ? `<span class="n">${total}</span>` : ""}</button>`).join("")}</span>
+    <button type="button" class="seg" data-rl-picked aria-pressed="${!!L.onlyPicked}">기획 후보만</button>
+  </div>
+  ${rows.length ? `<ul class="list" style="padding-left:0">${rows.map(radarLiveRow).join("")}</ul>` : `<div class="empty"><b>${total ? "조건에 맞는 항목이 없습니다." : "아직 받아 온 항목이 없습니다."}</b> ${L.live ? "키워드를 넣고 [실시간 수집]을 누르세요." : ""}</div>`}
+  ${total > rows.length ? `<div style="margin-top:8px"><button type="button" class="btn ghost" data-rl-more>${total - rows.length}건 더 보기</button></div>` : ""}
+</div>`;
+}
+function radarRender() { const el = document.getElementById("v-radar"); if (el) render("radar"); }
+async function radarLivePost(url, body, label) {
+  if (!radarLiveLocal()) { wbToast("지금은 보기 전용입니다 — 맥 작업대에서 실행하세요.", true); return null; }
+  if (RL.busy) return null;
+  RL.busy = label; RL.msg = ""; radarRender();
+  try {
+    const doc = await wbPost(url, body);
+    radarLiveApply(doc); RL.busy = ""; radarRender();
+    return doc;
+  } catch (e) {
+    RL.busy = ""; RL.msg = "✕ " + String(e.message || e); radarRender();
+    return null;
+  }
+}
+function radarLiveAdd(word) {
+  const el = document.getElementById("r-live-kw");
+  const value = (word != null ? word : (el ? el.value : "")) || "";
+  if (!String(value).trim()) { RL.msg = "키워드를 적어 주세요."; radarRender(); return; }
+  return radarLivePost("/api/radar/keywords", { action: "add", keyword: value }, "키워드 저장");
+}
+function radarLiveDel(word) { return radarLivePost("/api/radar/keywords", { action: "remove", keyword: word }, "키워드 삭제"); }
+async function radarLiveCollect() {
+  if (!RL.keywords.length) { RL.msg = "키워드를 먼저 추가하세요."; radarRender(); return; }
+  const doc = await radarLivePost("/api/radar/collect", {}, "실시간 수집");
+  if (!doc) return;
+  const c = doc.collected || {};
+  RL.msg = `✓ ${c.keywords || 0}개 키워드 · 뉴스 ${c.news || 0} · 유튜브 ${c.youtube || 0}${c.cached ? ` · 캐시 ${c.cached}` : ""}${c.new ? ` · 새 항목 ${c.new}` : ""}${(doc.errors || []).length ? ` · 실패 ${doc.errors.length}` : ""}`;
+  radarRender();
+}
+function radarLivePrompt(it, kind) {
+  const head = `수집한 ${it.source === "youtube" ? "유튜브 영상" : "뉴스"}입니다.\n키워드: ${it.keyword || ""}\n제목: ${it.title || ""}\n주소: ${it.url || ""}\n`;
+  if (kind === "plan") return head + `\n이 소재를 우리 채널 회차 기획으로 바꿔 주세요. 제목 3안(12자 이하이거나 숫자·질문), 썸네일 문구 2안, 인트로 15초 대본, 근거 링크를 한 화면에 정리하고 마지막에 '오너가 정할 것'을 한 줄로 남기세요.`;
+  return head + `\n이 소재로 영상에 쓸 자료를 조사해 주세요. 확인된 사실과 숫자만 출처 링크와 함께 6줄 이내로 정리하고, 우리 채널에 맞는 각도 2개를 제안하세요.`;
+}
+async function radarLiveDispatch(id, kind) {
+  const it = (RL.items || []).find(x => x.id === id);
+  if (!it) return;
+  if (!radarLiveLocal()) { wbToast("지금은 보기 전용입니다 — 맥 작업대에서 실행하세요.", true); return; }
+  if (RL.busy) return;
+  RL.busy = kind === "plan" ? "기획 발주" : "발주"; RL.msg = ""; radarRender();
+  try {
+    if (kind === "plan" && !it.picked) {
+      try { radarLiveApply(await wbPost("/api/radar/pick", { id: it.id, plan: true })); } catch (_) {}
+    }
+    const job = await wbPost("/api/jobs", {
+      title: `${kind === "plan" ? "기획" : "조사"} · ${String(it.keyword || "").slice(0, 20)} · ${String(it.title || "").slice(0, 40)}`,
+      prompt: radarLivePrompt(it, kind),
+      engine: ((DATA.config || {}).engines || {}).default || "claude",
+    });
+    RL.msg = `✓ ${kind === "plan" ? "회차 기획" : "자료 조사"} 발주를 큐에 넣었습니다 (${(job.job || {}).id || ""})`;
+  } catch (e) {
+    RL.msg = "✕ " + String(e.message || e);
+  }
+  RL.busy = ""; radarRender();
+}
+
 function vRadar() {
   const S = DATA.radar_summary, rows = RS.tab === "chfind" ? [] : radarRows(), V = vtD();
   const pools = ["우리장르", "전체", ...Array.from(new Set(DATA.radar.map(r => r.pool)))];
@@ -1075,6 +1201,7 @@ function vRadar() {
   const picks = DATA.radar.filter(r => r.pool.startsWith("우리장르") && KO.test(r.title) && r.contrib_g && ["Great", "Good"].includes(r.contrib_g) && ["Great", "Good"].includes(r.expo_g)).slice(0, 5);
   const poolMode = RS.tab === "find" && !curSearch(), fc = filterCount();
   return `
+  ${radarLiveHtml()}
   ${guide()}
   <div class="sheet"><h2>기여도 · 성과도 · 노출 확률 ${src(V.calibrated ? "우리 계산 · 뷰트랩 표에 맞춘 기준" : "우리 계산 · 뷰트랩 관찰값 기준")}</h2>
     <p class="sub">뷰트랩과 같은 뜻·같은 숫자 단위로, 유튜브 공개 숫자를 우리가 계산했습니다(뷰트랩 값 아님). 공식이 다 보이니 숫자를 믿을지 직접 판단할 수 있습니다.</p>
@@ -1169,6 +1296,26 @@ function bindRadar() {
     RS.limit = 60; re();
     if (d.step) { const s = document.getElementById("vt-sheet"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" }); }
   };
+  // 실시간 수집 카드 — 저장된 키워드·수집 결과·기획/발주
+  const live = document.getElementById("r-live-sheet");
+  if (live) {
+    const kwVal = () => { const i = document.getElementById("r-live-kw"); return i ? i.value.trim() : ""; };
+    live.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "r-live-kw") { e.preventDefault(); const v = kwVal(); if (v) radarLiveAdd(v); } });
+    live.addEventListener("click", e => {
+      const t = e.target.closest("[data-rl], [data-rl-add], [data-rl-del], [data-rl-src], [data-rl-picked], [data-rl-pick], [data-rl-job], [data-rl-more]");
+      if (!t) return;
+      const d = t.dataset;
+      if (d.rl === "add") { const v = kwVal(); if (v) radarLiveAdd(v); return; }
+      if (d.rl === "collect") return radarLiveCollect();
+      if (d.rlAdd) return radarLiveAdd(d.rlAdd);
+      if (d.rlDel) return radarLiveDel(d.rlDel);
+      if ("rlSrc" in d) { RL.source = d.rlSrc; RL.limit = 20; return radarRender(); }
+      if ("rlPicked" in d) { RL.onlyPicked = !RL.onlyPicked; RL.limit = 20; return radarRender(); }
+      if (d.rlPick) return radarLiveDispatch(d.rlPick, "plan");
+      if (d.rlJob) return radarLiveDispatch(d.rlJob, "job");
+      if ("rlMore" in d) { RL.limit = (RL.limit || 20) + 20; return radarRender(); }
+    });
+  }
 }
 
 /* ---------- 4. 회차 파이프라인 ---------- */

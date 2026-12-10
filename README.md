@@ -65,6 +65,23 @@ bash setup.sh            # Windows: powershell -ExecutionPolicy Bypass -File set
 | **운영 점검** | 워커 생존, 발주 큐, 브리지 상태, 규칙 |
 | **수정 요청** | 화면에서 바로 브리지로 피드백 (`bridge/inbox/lead`) |
 
+## 주제 레이더 — 실시간 수집
+
+`주제 레이더` 화면 맨 위에서 **관심 키워드**를 저장하고 `[실시간 수집]` 을 누르면, 서버가
+키워드마다 **구글 뉴스 RSS**(키 불필요)와 **유튜브 공개 검색**(키 없이 동작, `YOUTUBE_API_KEY`
+가 있으면 조회수·좋아요·구독자까지 보강)에서 지금 올라온 항목을 가져와 `data/radar.json` 에 남깁니다.
+
+- 수집 결과는 화면과 `/api/data` 의 `radar_live` 로 같이 나옵니다. 항목마다 **기획**(회차 기획 후보로 담고 AI 팀에 기획 발주) · **발주**(자료 조사)로 바로 넘깁니다.
+- 요청은 키워드당 출처별 1회, 3개씩 병렬 · 타임아웃 6초 · 결과는 300초 캐시(`WB_RADAR_TTL`). 실패는 숨기지 않고 응답의 `errors` 에 남기며, 캐시가 있으면 그걸로 대신합니다.
+- GitHub Pages(서버 없음)에서는 **보기 전용** 안내와 함께 `workbench/data.json` 의 샘플을 보여 줍니다.
+
+```
+GET  /api/radar                 키워드 · 최근 항목 · 요약
+POST /api/radar/keywords        {action: add|remove|save, keyword|keywords[]}
+POST /api/radar/collect         {keywords?: [], limit?: 8, refresh?: false}
+POST /api/radar/pick            {id, plan: true}   기획 후보로 담기
+```
+
 ## AI 엔진 고르기
 
 `config/engines.json` 에 정의되어 있고, 설치 여부를 자동 감지합니다.

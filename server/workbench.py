@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional
 from .board import BoardService
 from .config import WorkbenchConfig
 from .jobs import JobStore, RoutineRunner
+from .radar import RadarStore, state as radar_state
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_FILE = ROOT / "workbench" / "data.json"
@@ -188,7 +189,27 @@ def ops_snapshot(config: WorkbenchConfig, service: BoardService, store: JobStore
     }
 
 
-def build_data(config: WorkbenchConfig, service: BoardService, store: JobStore) -> Dict[str, Any]:
+def radar_live(config: WorkbenchConfig, sample: Optional[Dict[str, Any]] = None, store: Optional[RadarStore] = None) -> Dict[str, Any]:
+    """Live radar keywords/items for the board, or the shipped sample on a fresh install."""
+    try:
+        doc = radar_state(store or RadarStore(config.data_dir))
+    except Exception:  # noqa: BLE001 - a broken store must not break the whole board
+        doc = {}
+    if doc.get("keywords") or doc.get("items"):
+        return doc
+    if sample:
+        out = dict(sample)
+        out.setdefault("ok", True)
+        out["sample"] = True
+        out.setdefault("summary", {})
+        out.setdefault("keywords", [])
+        out.setdefault("items", [])
+        out.setdefault("updated", None)
+        return out
+    return doc or {"ok": True, "keywords": [], "items": [], "summary": {}, "sample": True}
+
+
+def build_data(config: WorkbenchConfig, service: BoardService, store: JobStore, radar_store: Optional[RadarStore] = None) -> Dict[str, Any]:
     doc = sample_data(config.preset_key)
     public = config.public()
     tasks = service.tasks()
@@ -206,5 +227,6 @@ def build_data(config: WorkbenchConfig, service: BoardService, store: JobStore) 
     doc["routines"] = RoutineRunner(store, config).describe()
     doc["ops"] = ops_snapshot(config, service, store)
     doc["campaigns"] = load_campaigns(config)
+    doc["radar_live"] = radar_live(config, doc.get("radar_live") or {}, radar_store)
     doc["projects"] = public.get("projects") or doc.get("projects") or []
     return doc

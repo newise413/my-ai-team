@@ -26,6 +26,7 @@ from .board import BoardService
 from .config import ConfigError, WorkbenchConfig
 from .github import GitHub, GitHubError
 from .jobs import JobError, JobRunner, JobStore, RoutineRunner
+from . import radar
 from .workbench import build_data, load_campaigns, toggle_campaign, ops_snapshot
 
 VERSION = "1.0.0"
@@ -38,6 +39,7 @@ def create_app(config: Optional[WorkbenchConfig] = None, github: Optional[GitHub
     if github is None:
         github = GitHub(token=config.github_token)
     service = BoardService(config, store, github)
+    radar_store = radar.RadarStore(config.data_dir)
     if service.mode == "demo":
         service.seed_demo()
         _seed_demo_jobs(store, github_available=github.available)
@@ -45,7 +47,7 @@ def create_app(config: Optional[WorkbenchConfig] = None, github: Optional[GitHub
     app = Flask(__name__, static_folder=None)
     app.config["JSON_SORT_KEYS"] = False
     app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
-    app.config["WB"] = {"config": config, "store": store, "github": github, "service": service}
+    app.config["WB"] = {"config": config, "store": store, "github": github, "service": service, "radar": radar_store}
 
     # ------------------------------------------------------------- static UI
     @app.get("/")
@@ -89,7 +91,7 @@ def create_app(config: Optional[WorkbenchConfig] = None, github: Optional[GitHub
 
     @app.get("/api/data")
     def data():
-        return jsonify(build_data(config, service, store))
+        return jsonify(build_data(config, service, store, radar_store))
 
     @app.get("/api/status")
     def status():
@@ -106,6 +108,45 @@ def create_app(config: Optional[WorkbenchConfig] = None, github: Optional[GitHub
             index = int(payload.get("index", -1))
             return jsonify(toggle_campaign(config, campaign_id, index))
         except (ValueError, TypeError) as exc:
+            return jsonify(ok=False, error=str(exc)), 400
+
+    # -------------------------------------------------------- topic radar
+    @app.get("/api/radar")
+    def radar_view():
+        return jsonify(radar.state(radar_store))
+
+    @app.post("/api/radar/keywords")
+    def radar_keywords():
+        payload = request.get_json(silent=True) or {}
+        try:
+            return jsonify(radar.update_keywords(radar_store, payload))
+        except radar.RadarError as exc:
+            return jsonify(ok=False, error=str(exc)), 400
+
+    @app.post("/api/radar/collect")
+    def radar_collect():
+        payload = request.get_json(silent=True) or {}
+        words = payload.get("keywords")
+        if isinstance(words, str):
+            words = [w for w in words.split(",") if w.strip()]
+        try:
+            return jsonify(
+                radar.collect(
+                    radar_store,
+                    keywords=words if isinstance(words, list) else None,
+                    limit=payload.get("limit") or radar.DEFAULT_LIMIT,
+                    refresh=bool(payload.get("refresh")),
+                )
+            )
+        except radar.RadarError as exc:
+            return jsonify(ok=False, error=str(exc)), 400
+
+    @app.post("/api/radar/pick")
+    def radar_pick():
+        payload = request.get_json(silent=True) or {}
+        try:
+            return jsonify(radar.mark_picked(radar_store, str(payload.get("id") or ""), bool(payload.get("plan", True))))
+        except radar.RadarError as exc:
             return jsonify(ok=False, error=str(exc)), 400
 
     @app.get("/api/presets")

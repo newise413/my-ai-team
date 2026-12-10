@@ -1097,6 +1097,147 @@
   "max": 100,
   "floor": 45
  },
+ "radar_live": {
+  "keywords": [
+   {
+    "q": "AI 에이전트",
+    "added": "2026-12-10T09:00:00Z"
+   },
+   {
+    "q": "재테크 자동화",
+    "added": "2026-12-10T09:00:00Z"
+   },
+   {
+    "q": "1인 사업",
+    "added": "2026-12-10T09:00:00Z"
+   }
+  ],
+  "items": [
+   {
+    "id": "s0ample0news0001",
+    "source": "news",
+    "keyword": "AI 에이전트",
+    "title": "샘플 · 업무 자동화 에이전트, 어디까지 맡길 수 있나",
+    "url": "https://news.google.com/search?q=%EC%97%85%EB%AC%B4%20%EC%9E%90%EB%8F%99%ED%99%94&hl=ko&gl=KR&ceid=KR:ko",
+    "publisher": "샘플 경제지",
+    "published": "2026-12-10T08:10:00Z",
+    "published_text": "",
+    "summary": "실시간 수집을 켜면 이 자리에 그 키워드의 실제 기사가 들어옵니다.",
+    "views": null,
+    "likes": null,
+    "subs": null,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   },
+   {
+    "id": "s0ample0news0002",
+    "source": "news",
+    "keyword": "재테크 자동화",
+    "title": "샘플 · 매달 같은 날 자동이체, 손 안 대고 굴리는 법",
+    "url": "https://news.google.com/search?q=%EC%9E%AC%ED%85%8C%ED%81%AC&hl=ko&gl=KR&ceid=KR:ko",
+    "publisher": "샘플 머니",
+    "published": "2026-12-10T07:40:00Z",
+    "published_text": "",
+    "summary": "실시간 수집을 켜면 이 자리에 그 키워드의 실제 기사가 들어옵니다.",
+    "views": null,
+    "likes": null,
+    "subs": null,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   },
+   {
+    "id": "s0ample0news0003",
+    "source": "news",
+    "keyword": "1인 사업",
+    "title": "샘플 · 혼자 하는 사업의 고정비를 줄이는 세 가지",
+    "url": "https://news.google.com/search?q=1%EC%9D%B8%20%EC%82%AC%EC%97%85&hl=ko&gl=KR&ceid=KR:ko",
+    "publisher": "샘플 비즈",
+    "published": "2026-12-09T23:15:00Z",
+    "published_text": "",
+    "summary": "실시간 수집을 켜면 이 자리에 그 키워드의 실제 기사가 들어옵니다.",
+    "views": null,
+    "likes": null,
+    "subs": null,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   },
+   {
+    "id": "s0ample0tube0001",
+    "source": "youtube",
+    "keyword": "AI 에이전트",
+    "title": "샘플 · 에이전트에게 맡긴 일주일, 남은 건 뭐였나",
+    "url": "https://www.youtube.com/results?search_query=AI+%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8",
+    "channel": "샘플 채널",
+    "channel_id": null,
+    "publisher": "",
+    "published": null,
+    "published_text": "샘플 10일 전",
+    "summary": "",
+    "views": 41000,
+    "likes": null,
+    "subs": 12000,
+    "duration": 690,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   },
+   {
+    "id": "s0ample0tube0002",
+    "source": "youtube",
+    "keyword": "재테크 자동화",
+    "title": "샘플 · 자동매매 말고, 자동 기록부터",
+    "url": "https://www.youtube.com/results?search_query=%EC%9E%AC%ED%85%8C%ED%81%AC+%EC%9E%90%EB%8F%99%ED%99%94",
+    "channel": "샘플 노트",
+    "channel_id": null,
+    "publisher": "",
+    "published": null,
+    "published_text": "샘플 2주 전",
+    "summary": "",
+    "views": 18500,
+    "likes": null,
+    "subs": 4300,
+    "duration": 540,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   },
+   {
+    "id": "s0ample0tube0003",
+    "source": "youtube",
+    "keyword": "1인 사업",
+    "title": "샘플 · 직원 없이 한 달 돌아가는 사무실 만들기",
+    "url": "https://www.youtube.com/results?search_query=1%EC%9D%B8+%EC%82%AC%EC%97%85",
+    "channel": "샘플 워크",
+    "channel_id": null,
+    "publisher": "",
+    "published": null,
+    "published_text": "샘플 3주 전",
+    "summary": "",
+    "views": 9200,
+    "likes": null,
+    "subs": 2600,
+    "duration": 820,
+    "thumb": null,
+    "fetched": "2026-12-10T09:00:00Z",
+    "first_seen": "2026-12-10T09:00:00Z"
+   }
+  ],
+  "suggested": [],
+  "summary": {
+   "keywords": 3,
+   "items": 6,
+   "news": 3,
+   "youtube": 3,
+   "picked": 0
+  },
+  "collects": [],
+  "updated": "2026-12-10T09:00:00Z",
+  "ttl": 300,
+  "sample": true
+ },
  "radar_summary": {
   "videos": 12,
   "off_topic": 0,
