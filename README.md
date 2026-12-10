@@ -115,9 +115,20 @@ bridge/
 
 ## GitHub Pages 로 배포 (선택)
 
-템플릿을 만들면 `.github/workflows/deploy-pages.yml` 이 `workbench/` 를 정적 사이트로 올립니다.
+`workflows-templates/deploy-pages.yml` 이 `workbench/` 를 정적 사이트로 올립니다.
 `data.json` · `config.json` 이 함께 배포되어 **읽기 전용 데모**가 바로 열립니다.
 답 저장·발주 실행은 서버(`./run.sh`)에서만 됩니다.
+
+워크플로 파일은 `workflows-templates/` 에 있습니다. 토큰/앱에 `workflows` 쓰기 권한이 없으면
+`.github/workflows/` 로 바로 푸시할 수 없어서, 템플릿으로 두고 **한 번만** 옮겨 주세요.
+
+```bash
+mkdir -p .github/workflows && cp workflows-templates/*.yml .github/workflows/
+git add .github/workflows && git commit -m "ci: enable workflows" && git push
+```
+
+그다음 **Settings → Pages → Source: GitHub Actions**. 자세한 안내는
+[`workflows-templates/README.md`](workflows-templates/README.md).
 
 ## 자동 업데이트 (업스트림 동기화)
 
@@ -130,7 +141,7 @@ python3 scripts/sync_from_upstream.py --from /path/to/upstream --apply   # 적�
 ```
 
 - 개인정보·사업 정보가 한 줄이라도 남으면 **적용을 거부**합니다(`scripts/check_pii.py`).
-- GitHub Actions(`.github/workflows/sync-upstream.yml`)는 주 1회 확인하고, 안전할 때만 PR 을 엽니다.
+- GitHub Actions(`workflows-templates/sync-upstream.yml`)는 주 1회 확인하고, 안전할 때만 PR 을 엽니다.
 - 반대 방향(이 저장소 → 개인 작업대)은 `scripts/sync_to_downstream.sh` 를 씁니다.
 
 ## 구조
