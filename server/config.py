@@ -786,25 +786,24 @@ _GH_TOKEN_CACHE: Dict[str, Any] = {"at": 0.0, "value": ""}
 
 
 def _gh_token_present() -> bool:
-    """Whether the local ``gh`` CLI is signed in (cached for a minute)."""
+    """Whether the local ``gh`` CLI can reach GitHub (cached for a minute)."""
     import subprocess
     import time
 
     now = time.time()
     if now - float(_GH_TOKEN_CACHE["at"]) < 60:
         return bool(_GH_TOKEN_CACHE["value"])
-    token = ""
+    ok = False
     if shutil.which("gh"):
         try:
             res = subprocess.run(
-                ["gh", "auth", "token"], capture_output=True, text=True, timeout=5
+                ["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True, timeout=8
             )
-            if res.returncode == 0:
-                token = (res.stdout or "").strip()
+            ok = res.returncode == 0 and bool((res.stdout or "").strip())
         except Exception:
-            token = ""
-    _GH_TOKEN_CACHE.update({"at": now, "value": token})
-    return bool(token)
+            ok = False
+    _GH_TOKEN_CACHE.update({"at": now, "value": "1" if ok else ""})
+    return ok
 
 
 def gh_cli_token() -> str:

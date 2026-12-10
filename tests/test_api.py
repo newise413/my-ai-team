@@ -115,5 +115,35 @@ def test_index_served(client):
     assert "My AI Team" in html and "data-view=\"launch\"" in html
 
 
+def test_github_view_with_fake_transport(config):
+    from server.app import create_app
+    from server.github import GitHub
+
+    calls = []
+
+    def transport(method, path, body):
+        calls.append(path)
+        if path == "/repos/octocat/my-ai-team":
+            return 200, {}, {"name": "my-ai-team", "owner": {"login": "octocat"}, "private": False,
+                             "description": "demo", "pushed_at": "2026-12-11T00:00:00Z",
+                             "stargazers_count": 3, "default_branch": "main",
+                             "html_url": "https://github.com/octocat/my-ai-team"}
+        if path.startswith("/repos/octocat/my-ai-team/commits"):
+            return 200, {}, [{"sha": "abcdef1234", "commit": {"message": "first", "author": {"date": "2026-12-11T00:00:00Z", "name": "me"}}}]
+        if path.startswith("/repos/octocat/my-ai-team/pulls"):
+            return 200, {}, [{"number": 1}]
+        return 404, {}, {"message": "Not Found"}
+
+    config.update({"repo": {"slug": "octocat/my-ai-team"}})
+    app = create_app(config, github=GitHub(transport=transport))
+    c = app.test_client()
+    res = c.get("/api/github")
+    assert res.status_code == 200, res.get_data()
+    doc = res.get_json()
+    assert doc["ok"] is True and doc["allOk"] is True
+    assert doc["repos"][0]["commits"][0]["sha"] == "abcdef1"
+    assert doc["repos"][0]["openPrs"] == 1
+
+
 def test_unknown_route(client):
     assert client.get("/api/nope").status_code == 404

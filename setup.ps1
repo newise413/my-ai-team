@@ -30,10 +30,10 @@ if (Test-Path $venvPy) {
   Say "! venv 를 만들지 못했습니다 — 시스템 python 으로 계속합니다."
 }
 
+$ghOk = $false
+try { gh api user --jq .login 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $ghOk = $true } } catch { }
 $token = ""
-if (-not $NoToken) {
-  try { $token = (gh auth token 2>$null) } catch { $token = "" }
-}
+if (-not $NoToken -and -not $ghOk -and $env:GITHUB_TOKEN) { $token = $env:GITHUB_TOKEN }
 if (-not $Repo) {
   try {
     $url = (git remote get-url origin 2>$null)
@@ -53,7 +53,7 @@ AddEnv "WB_DEFAULT_ENGINE" $Engine
 AddEnv "WB_REPO" $Repo
 AddEnv "WB_MODULES" $Modules
 AddEnv "GITHUB_TOKEN" $token
-Say ("• .env 확인 (" + $(if ($token) { "GitHub 토큰 감지됨" } else { "토큰 없음 — 데모/로컬 브리지로 동작" }) + ")")
+Say ("• .env 확인 (" + $(if ($ghOk) { "gh 로그인 감지 — 토큰을 저장하지 않음" } elseif ($token) { "GITHUB_TOKEN 사용" } else { "토큰 없음 — 데모/로컬 브리지로 동작" }) + ")")
 
 if (-not $DryRun) {
   $env:PYTHONPATH = $PSScriptRoot

@@ -42,9 +42,13 @@ else
 fi
 
 # 3) GitHub 연결 감지 (토큰은 .env 에만, git 에는 올리지 않음)
+GH_OK=0
+if command -v gh >/dev/null 2>&1 && gh api user --jq .login >/dev/null 2>&1; then
+  GH_OK=1
+fi
 TOKEN=""
-if [ "$NO_TOKEN" = "0" ] && command -v gh >/dev/null 2>&1; then
-  TOKEN="$(gh auth token 2>/dev/null || true)"
+if [ "$NO_TOKEN" = "0" ] && [ "$GH_OK" = "0" ] && [ -n "${GITHUB_TOKEN:-}" ]; then
+  TOKEN="$GITHUB_TOKEN"
 fi
 if [ -z "$REPO" ] && git remote get-url origin >/dev/null 2>&1; then
   URL="$(git remote get-url origin)"
@@ -65,7 +69,7 @@ add_env WB_DEFAULT_ENGINE "$ENGINE"
 [ -n "$REPO" ] && add_env WB_REPO "$REPO"
 [ -n "$MODULES" ] && add_env WB_MODULES "$MODULES"
 [ -n "$TOKEN" ] && add_env GITHUB_TOKEN "$TOKEN"
-say "• .env 확인 ($( [ -n "$TOKEN" ] && echo 'GitHub 토큰 감지됨' || echo '토큰 없음 — 데모/로컬 브리지로 동작' ))"
+say "• .env 확인 ($( [ "$GH_OK" = "1" ] && echo 'gh 로그인 감지 — 토큰을 저장하지 않음' || { [ -n "$TOKEN" ] && echo 'GITHUB_TOKEN 사용' || echo '토큰 없음 — 데모/로컬 브리지로 동작'; } ))"
 
 # 5) 데모 브리지 (샘플 요청을 실제 마크다운으로)
 if [ "$DRY" = "0" ]; then

@@ -30,14 +30,25 @@ class GitHubError(RuntimeError):
         self.status = status
 
 
-def _gh_token() -> str:
+_GH_PROBE = {"at": 0.0, "ok": False}
+
+
+def gh_ready() -> bool:
+    """Whether `gh api` actually works here (some sandboxes set a stale GH_TOKEN)."""
+    import time
+
     if not shutil.which("gh"):
-        return ""
+        return False
+    now = time.time()
+    if now - _GH_PROBE["at"] < 60:
+        return bool(_GH_PROBE["ok"])
     try:
-        res = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=5)
+        res = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True, timeout=8)
+        ok = res.returncode == 0 and bool((res.stdout or "").strip())
     except Exception:
-        return ""
-    return (res.stdout or "").strip() if res.returncode == 0 else ""
+        ok = False
+    _GH_PROBE.update({"at": now, "ok": ok})
+    return ok
 
 
 class GitHub:
@@ -49,9 +60,11 @@ class GitHub:
         cache_ttl: float = 60.0,
         timeout: float = 20.0,
     ) -> None:
-        self._token = (token or "").strip() or _gh_token()
+        self._token = (token or "").strip()
         self._transport = transport
-        self._use_gh = (not self._token and shutil.which("gh") is not None) if use_gh is None else use_gh
+        if use_gh is None:
+            use_gh = gh_ready()
+        self._use_gh = bool(use_gh)
         self.cache_ttl = cache_ttl
         self.timeout = timeout
         self._cache: Dict[str, Tuple[float, Any]] = {}
@@ -69,10 +82,10 @@ class GitHub:
             if status >= 400:
                 raise GitHubError(str(doc.get("message") or path), status)
             return doc, headers or {}
-        if self._token:
-            return self._rest(method, path, body)
         if self._use_gh:
             return self._gh(method, path, body)
+        if self._token:
+            return self._rest(method, path, body)
         raise GitHubError("GitHub 연결이 없습니다.", 401)
 
     def _rest(self, method: str, path: str, body: Optional[dict]) -> Tuple[dict, dict]:
@@ -187,7 +200,7 @@ class GitHub:
                 )
             except GitHubError as exc:
                 out.append({"slug": slug, "error": str(exc), "status": exc.status, "commits": []})
-        return {"repos": out, "ok": all(not r.get("error") for r in out) if out else False}
+        return {"repos": out, "allOk": all(not r.get("error") for r in out) if out else False}
 
     # ---------------------------------------------------------------- files
     def read_file(self, slug: str, path: str, ref: str = "main", refresh: bool = False) -> Optional[str]:
