@@ -116,6 +116,18 @@ data/jobs/J…json               (done / failed, 로그·단계별 결과)
 - 루틴은 cron 5필드(`0 9 * * 1`)로 같은 워크플로우를 주기 실행합니다. 워커가 도는 동안만 동작.
 - 발주는 `paths` 로 **고쳐도 되는 범위**를 정할 수 있습니다. 범위 밖 수정은 규칙 위반입니다.
 
+## 에이전트 채점표: 만들기 전에 먼저
+
+에이전트를 붙이기 전에 무엇이 맞고 틀린지, 어디까지 사람이 맡는지, 어디서 멈추는지를 먼저 정합니다.
+기준이 없으면 자동화는 일이 아니라 실수를 빠르게 만듭니다.
+
+- 방어선: 통과와 실패 두 값으로 채점하는 표, 사람이 마지막에 하는 네 가지(결제, 계약, 발신, 개인정보), 밖으로 내보내지 않는 것
+- 트래킹: 비용, 의도 일치, 성과 세 지표
+- 도입 순서: 결정권자, 선도자 1~2명, 인센티브와 승진 경로, 확산
+- 가드레일: 권한 분리, 정지 지점, 허용 목록, 기록, 자동 중지
+
+빈 표와 주간 점검표는 [`docs/AGENT_SCORECARD.md`](docs/AGENT_SCORECARD.md) 에 있습니다. 복사해서 `SCORECARD.md` 로 채우세요.
+
 ## 브리지 — 사람끼리의 대화는 git 으로
 
 ```
@@ -169,6 +181,7 @@ my-ai-team/
 ├── server/             config · bridge · github · jobs(worker) · board · app
 ├── config/             presets.json · engines.json · config.example.json
 ├── bridge/             요청·답·보고 (git)
+├── docs/               구조 · 브리지 규격 · 에이전트 채점표
 ├── scripts/            setup 보조 · build_site · check_pii · sync
 ├── tests/              pytest (API·브리지·발주·워커·렌더·성가·개인정보)
 ├── CLAUDE.md           Claude Code 용 작업 규칙 (+ 첫 실행 인터뷰)

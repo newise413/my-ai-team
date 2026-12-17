@@ -113,6 +113,11 @@ title: 썸네일 A/B 중 하나를 골라 주세요
 
 워크플로우는 `steps` 와 `mode: serial|parallel` 을 가집니다. 루틴은 `routines.json` 상태로 다음 실행을 계산합니다.
 
+## 에이전트를 붙이기 전
+
+새 에이전트나 발주 루틴을 붙이기 전에 `docs/AGENT_SCORECARD.md` 의 방어선과 트래킹 표를 먼저 채웁니다.
+판정은 통과와 실패 두 값만 쓰고, 결제와 계약, 대외 발신, 개인정보는 사람이 마지막에 누릅니다.
+
 ## 새 기능을 넣을 때
 
 1. 데이터가 필요하면 `server/workbench.py` 의 `build_data()` 에 키를 추가하고 `workbench/data.json` 에 샘플을 넣습니다.
